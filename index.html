@@ -113,13 +113,19 @@ body.locked{padding:0}
 const gate=document.querySelector('#gate'),form=gate.querySelector('form'),field=form.querySelector('input'),submit=form.querySelector('button'),notice=form.querySelector('#notice');
 const refresh=form.querySelector('#refresh'),hint=form.querySelector('#refreshHint');
 async function latestChecks(){
+ try{return await readChecks(false)}
+ catch{return readChecks(true)}
+}
+async function readChecks(backup){
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),10000);
  try{
-  const response=await fetch('https://api.github.com/repos/baby-learning/lifecycle/contents/access.js?ref=main&t='+Date.now(),
+  const base=backup?'https://raw.githubusercontent.com/baby-learning/lifecycle/main/access.js?t=':
+   'https://api.github.com/repos/baby-learning/lifecycle/contents/access.js?ref=main&t=';
+  const response=await fetch(base+Date.now(),
    {cache:'no-store',credentials:'omit',signal:controller.signal});
   if(!response.ok)throw Error();
-  const source=atob((await response.json()).content).trim();
+  const source=(backup?await response.text():atob((await response.json()).content)).trim();
   if(!source.startsWith('window.readerChecks=')||!source.endsWith(';'))throw Error();
   const [salt,values]=JSON.parse(source.slice('window.readerChecks='.length,-1));
   if(!/^[a-f0-9]{32}$/.test(salt)||!Array.isArray(values)||!values.length||
