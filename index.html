@@ -69,6 +69,7 @@ body.locked{padding:0}
 #gate h2{font-size:24px;margin:12px 0 24px}
 #gate label{display:block;text-align:left;font-weight:600}
 #nickname,#gate button{width:100%;font-size:16px;border-radius:14px;padding:14px;margin:9px 0}
+#nickname::placeholder{font-size:clamp(11px,3.25vw,14px)}
 #nickname:focus{outline:2px solid #347055}
 #gate button{background:#226446;color:white;font-weight:650}
 #gate p{margin:10px 0 0;line-height:1.65;font-size:14px;color:#735533}
@@ -82,10 +83,10 @@ body.locked{padding:0}
 <strong>🌱 萌宝英文乐园</strong>
 <h2>生命周期双语点读</h2>
 <label for="nickname">抖音昵称</label>
-<input id="nickname" placeholder="请输入抖音主页上的昵称" autocapitalize="off" spellcheck="false" required maxlength="128">
+<input id="nickname" placeholder="请输入抖音主页上的昵称(表情符号可以忽略)" autocapitalize="off" spellcheck="false" required maxlength="128">
 <button type="submit">进入点读</button>
 <p id="notice" role="alert"></p>
-<p>请填写完整昵称，保留符号和表情。</p>
+<p>标点和表情可以省略。纯符号昵称请完整输入。</p>
 <button type="button" id="refresh">已关注，刷新粉丝列表</button>
 <p id="refreshHint" role="status">刚关注「萌宝英文乐园」？请点击上方刷新按钮，1 分钟后输入抖音昵称进入点读。</p>
 </form>
@@ -163,6 +164,11 @@ refresh.onclick=()=>{
  }
  tick();
 };
+function nicknameKey(name){
+ const original=name.trim().normalize('NFC');
+ const text=original.replace(/[^\p{L}\p{N}\p{M}]|[\uFE0E\uFE0F\u20E3]/gu,'');
+ return text.normalize('NFC')||original;
+}
 async function matches(name){
  if(refreshed&&!window.readerChecks){
   try{window.readerChecks=await latestChecks()}catch{}
@@ -177,7 +183,7 @@ async function matches(name){
  });
  const [salt,values]=window.readerChecks;
  const encoder=new TextEncoder();
- const key=await crypto.subtle.importKey('raw',encoder.encode(name.trim().normalize('NFC')),'PBKDF2',false,['deriveBits']);
+ const key=await crypto.subtle.importKey('raw',encoder.encode(nicknameKey(name)),'PBKDF2',false,['deriveBits']);
  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:encoder.encode(salt),iterations:120000},key,256);
  return values.includes(Array.from(new Uint8Array(bits),x=>x.toString(16).padStart(2,'0')).join(''));
 }
