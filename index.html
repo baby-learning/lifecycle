@@ -86,7 +86,7 @@ body.locked{padding:0}
 <input id="nickname" placeholder="请输入抖音主页上的昵称(表情符号可以忽略)" autocapitalize="off" spellcheck="false" required maxlength="128">
 <button type="submit">进入点读</button>
 <p id="notice" role="alert"></p>
-<p>标点和表情可以省略。纯符号昵称请完整输入。</p>
+<p>可省略🌸、🐻、❤️等表情，请保留标点和空格。纯表情昵称请完整输入。</p>
 <button type="button" id="refresh">已关注，刷新粉丝列表</button>
 <p id="refreshHint" role="status">刚关注「萌宝英文乐园」？请点击上方刷新按钮，1 分钟后输入抖音昵称进入点读。</p>
 </form>
@@ -166,7 +166,7 @@ refresh.onclick=()=>{
 };
 function nicknameKey(name){
  const original=name.trim().normalize('NFC');
- const text=original.replace(/[^\p{L}\p{N}\p{M}]|[\uFE0E\uFE0F\u20E3]/gu,'');
+ const text=original.replace(/(?:[0-9#*]\ufe0f?\u20e3|[⌚-⌛⏩-⏬⏰⏳◽-◾☔-☕♈-♓♥♿⚓⚡⚪-⚫⚽-⚾⛄-⛅⛎⛔⛪⛲-⛳⛵⛺⛽✅✊-✋✨❌❎❓-❕❗❣-❤➕-➗➰➿⬛-⬜⭐⭕🀄🃏🆎🆑-🆚🇦-🇿🈁🈚🈯🈲-🈶🈸-🈺🉐-🉑🌀-🌠🌭-🌵🌷-🍼🍾-🎓🎠-🏊🏏-🏓🏠-🏰🏴🏸-🐾👀👂-📼📿-🔽🕋-🕎🕐-🕧🕺🖕-🖖🖤🗻-🙏🚀-🛅🛌🛐-🛒🛕-🛘🛜-🛟🛫-🛬🛴-🛼🟠-🟫🟰🤌-🤺🤼-🥅🥇-🧿🩰-🩼🪀-🪊🪎-🫆🫈🫍-🫜🫟-🫪🫯-🫸](?:[\ufe0e\ufe0f]|[\u{e0020}-\u{e007f}])*|[©®‼⁉™ℹ↔↕↖↗↘↙↩↪⌨⏏⏭⏮⏯⏱⏲⏸⏹⏺Ⓜ▪▫▶◀◻◼☀☁☂☃☄☎☑☘☝☠☢☣☦☪☮☯☸☹☺♀♂♟♠♣♥♦♨♻♾⚒⚔⚕⚖⚗⚙⚛⚜⚠⚧⚰⚱⛈⛏⛑⛓⛩⛰⛱⛴⛷⛸⛹✂✈✉✌✍✏✒✔✖✝✡✳✴❄❇❣❤➡⤴⤵⬅⬆⬇〰〽㊗㊙🅰🅱🅾🅿🈂🈷🌡🌤🌥🌦🌧🌨🌩🌪🌫🌬🌶🍽🎖🎗🎙🎚🎛🎞🎟🏋🏌🏍🏎🏔🏕🏖🏗🏘🏙🏚🏛🏜🏝🏞🏟🏳🏵🏷🐿👁📽🕉🕊🕯🕰🕳🕴🕵🕶🕷🕸🕹🖇🖊🖋🖌🖍🖐🖥🖨🖱🖲🖼🗂🗃🗄🗑🗒🗓🗜🗝🗞🗡🗣🗨🗯🗳🗺🛋🛍🛎🛏🛠🛡🛢🛣🛤🛥🛩🛰🛳]\ufe0f)\u200d?/gu,'').trim();
  return text.normalize('NFC')||original;
 }
 async function matches(name){
