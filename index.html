@@ -72,8 +72,7 @@ body.locked{padding:0}
 #nickname:focus{outline:2px solid #347055}
 #gate button{background:#226446;color:white;font-weight:650}
 #gate p{margin:10px 0 0;line-height:1.65;font-size:14px;color:#735533}
-#gate #refresh{background:#eff7ec;border:1px solid #bed6bf;color:#205b40;margin:14px 0 0}
-#gate #refresh:disabled{opacity:1;cursor:wait}
+#gate #syncRule{margin:8px 0 0;padding-left:18px;text-align:left;font-size:13.5px;line-height:1.75;color:#735533}
 #gate #notice{color:#a03218;font-weight:600}
 /* 点击动效：录屏时能看清点了哪里 */
 #tapLayer{position:fixed;inset:0;pointer-events:none;z-index:60}
@@ -94,8 +93,9 @@ body.locked{padding:0}
 <button type="submit">进入点读</button>
 <p id="notice" role="alert"></p>
 <p>可省略🌸、🐻、❤️等表情，请保留标点和空格。纯表情昵称请完整输入。</p>
-<button type="button" id="refresh">已关注，刷新粉丝列表</button>
-<p id="refreshHint" role="status">刚关注「萌宝英文乐园」？请点击上方刷新按钮，1 分钟后输入抖音昵称进入点读。</p>
+<p id="refreshHint" role="status">刚关注「萌宝英文乐园」？粉丝名单每小时同步一次：</p>
+<ul id="syncRule"><li>8:00–22:00 关注 → 下一个整点后即可进入</li><li>22:00–次日 8:00 关注 → 次日 8:00 后即可进入</li></ul>
+<p>时间到了重新输入昵称、点「进入点读」即可，无需刷新。</p>
 </form>
 </div>
 <div id="reader" hidden>
@@ -120,7 +120,7 @@ body.locked{padding:0}
 <script src="跟读数据.js"></script>
 <script>
 const gate=document.querySelector('#gate'),form=gate.querySelector('form'),field=form.querySelector('input'),submit=form.querySelector('button'),notice=form.querySelector('#notice');
-const refresh=form.querySelector('#refresh'),hint=form.querySelector('#refreshHint');
+const hint=form.querySelector('#refreshHint');
 async function latestChecks(){
  try{return await readChecks(false)}
  catch{return readChecks(true)}
@@ -142,45 +142,12 @@ async function readChecks(backup){
   return [salt,values];
  }finally{clearTimeout(timeout)}
 }
-const refreshLabel=refresh.textContent;
-let refreshed=false;
-refresh.onclick=()=>{
- if(refresh.disabled)return;
- refresh.disabled=submit.disabled=true;
- window.readerChecks=null;
- notice.textContent='';
- hint.textContent='正在等待名单同步。倒计时结束后，请输入抖音昵称。';
- const deadline=Date.now()+60000;
- async function tick(){
-  const left=Math.ceil((deadline-Date.now())/1000);
-  if(left>0){
-   refresh.textContent='等待名单更新（'+left+' 秒）';
-   setTimeout(tick,1000);
-   return;
-  }
-  refresh.textContent='正在读取粉丝列表…';
-  try{
-   window.readerChecks=await latestChecks();
-   refreshed=true;
-   hint.textContent='已读取当前名单，请输入抖音昵称，点击「进入点读」。';
-  }catch{
-   hint.textContent='暂时无法读取最新名单。可先用已发布的名单验证，或稍后重试。';
-  }finally{
-   refresh.textContent=refreshLabel;
-   refresh.disabled=submit.disabled=false;
-  }
- }
- tick();
-};
 function nicknameKey(name){
  const original=name.trim().normalize('NFC');
  const text=original.replace(/(?:[0-9#*]\ufe0f?\u20e3|[⌚-⌛⏩-⏬⏰⏳◽-◾☔-☕♈-♓♥♿⚓⚡⚪-⚫⚽-⚾⛄-⛅⛎⛔⛪⛲-⛳⛵⛺⛽✅✊-✋✨❌❎❓-❕❗❣-❤➕-➗➰➿⬛-⬜⭐⭕🀄🃏🆎🆑-🆚🇦-🇿🈁🈚🈯🈲-🈶🈸-🈺🉐-🉑🌀-🌠🌭-🌵🌷-🍼🍾-🎓🎠-🏊🏏-🏓🏠-🏰🏴🏸-🐾👀👂-📼📿-🔽🕋-🕎🕐-🕧🕺🖕-🖖🖤🗻-🙏🚀-🛅🛌🛐-🛒🛕-🛘🛜-🛟🛫-🛬🛴-🛼🟠-🟫🟰🤌-🤺🤼-🥅🥇-🧿🩰-🩼🪀-🪊🪎-🫆🫈🫍-🫜🫟-🫪🫯-🫸](?:[\ufe0e\ufe0f]|[\u{e0020}-\u{e007f}])*|[©®‼⁉™ℹ↔↕↖↗↘↙↩↪⌨⏏⏭⏮⏯⏱⏲⏸⏹⏺Ⓜ▪▫▶◀◻◼☀☁☂☃☄☎☑☘☝☠☢☣☦☪☮☯☸☹☺♀♂♟♠♣♥♦♨♻♾⚒⚔⚕⚖⚗⚙⚛⚜⚠⚧⚰⚱⛈⛏⛑⛓⛩⛰⛱⛴⛷⛸⛹✂✈✉✌✍✏✒✔✖✝✡✳✴❄❇❣❤➡⤴⤵⬅⬆⬇〰〽㊗㊙🅰🅱🅾🅿🈂🈷🌡🌤🌥🌦🌧🌨🌩🌪🌫🌬🌶🍽🎖🎗🎙🎚🎛🎞🎟🏋🏌🏍🏎🏔🏕🏖🏗🏘🏙🏚🏛🏜🏝🏞🏟🏳🏵🏷🐿👁📽🕉🕊🕯🕰🕳🕴🕵🕶🕷🕸🕹🖇🖊🖋🖌🖍🖐🖥🖨🖱🖲🖼🗂🗃🗄🗑🗒🗓🗜🗝🗞🗡🗣🗨🗯🗳🗺🛋🛍🛎🛏🛠🛡🛢🛣🛤🛥🛩🛰🛳]\ufe0f)\u200d?/gu,'').trim();
  return text.normalize('NFC')||original;
 }
 async function matches(name){
- if(refreshed&&!window.readerChecks){
-  try{window.readerChecks=await latestChecks()}catch{}
- }
  if(!window.readerChecks)await new Promise((resolve,reject)=>{
   const script=document.createElement('script');
   script.src='access.js?v='+Date.now();
@@ -199,19 +166,18 @@ form.onsubmit=async e=>{
  e.preventDefault();
  if(submit.disabled)return;
  if(!field.value.trim()){notice.textContent='请输入抖音昵称';return}
- refresh.disabled=submit.disabled=field.readOnly=true;
+ submit.disabled=field.readOnly=true;
  notice.textContent='正在核对昵称…';
  try{
   if(!await matches(field.value)){
-   notice.textContent='请先关注 萌宝英文乐园，本福利只对粉丝开放。';
-   if(refreshed)hint.textContent='已关注但还没查到？请核对昵称。同步可能延迟，请稍后再次刷新。';
+   notice.textContent='没查到你的昵称：请确认已关注「萌宝英文乐园」、昵称与抖音主页一致；刚关注请看上方同步时间。';
    window.readerChecks=null;
    return;
   }
  }catch{
   notice.textContent='暂时无法验证，请检查网络或换用新版浏览器重试。';
   return;
- }finally{refresh.disabled=submit.disabled=field.readOnly=false}
+ }finally{submit.disabled=field.readOnly=false}
  field.value='';
  gate.remove();
  document.body.classList.remove('locked');
