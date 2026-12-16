@@ -15,7 +15,7 @@ section{flex:1}
 button{font:inherit;cursor:pointer;border:0;padding:0;background:transparent;color:inherit}
 header button{border-radius:30px;padding:9px 14px;background:white;border:1px solid #efd39d;font-size:14px;font-weight:600}
 header button[aria-pressed=true]{background:#86490b;color:white}
-article{position:relative;height:calc(100svh - 150px);min-height:360px;border-radius:20px;overflow:hidden;box-shadow:0 6px 22px #19453012;background:#fffdf6}
+article{position:relative;margin:0 auto;width:min(100%,calc((100svh - 150px) * 0.6666667));aspect-ratio:1024/1536;height:auto;min-height:0;border-radius:20px;overflow:hidden;box-shadow:0 6px 22px #19453012;background:#fffdf6}
 img{width:100%;height:100%;object-fit:contain;display:block;user-select:none}
 svg{position:absolute;inset:0;width:100%;height:100%}
 .english polygon[lang="zh-CN"]{display:none}
@@ -23,7 +23,7 @@ polygon{fill:transparent;stroke:none;outline:none;cursor:pointer;touch-action:ma
 .modes{display:flex;background:white;border:1px solid #efd39d;border-radius:30px;padding:2px}
 header .modes button{border:none;padding:7px 10px}
 #enable{background:#ffca41}
-@media(max-width:600px){main{padding:0}header{gap:5px;padding:8px;flex-wrap:wrap}header span{display:none}h1{font-size:16px}output{font-size:12px}header button{font-size:13px;padding:8px}article{height:calc(100svh - 128px);min-height:300px;border-radius:10px}}
+@media(max-width:600px){main{padding:0}header{gap:5px;padding:8px;flex-wrap:wrap}header span{display:none}h1{font-size:16px}output{font-size:12px}header button{font-size:13px;padding:8px}article{width:min(100%,calc((100svh - 128px) * 0.6666667));border-radius:10px}}
 [hidden]{display:none!important}
 body{padding-left:252px}
 aside{position:fixed;inset:0 auto 0 0;width:252px;display:flex;flex-direction:column;background:#fffdf6;border-right:1px solid #eddfbd;z-index:8;padding:20px 12px 0}
