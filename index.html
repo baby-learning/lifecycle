@@ -55,12 +55,6 @@ summary small{padding-left:21px}
 nav button{padding:8px 6px;font-size:15px}
 nav details[open] summary{color:#804209}
 header{flex-wrap:wrap}
-#glossary{padding:12px 15px;background:#fffdf6;margin-top:12px;border-radius:15px}
-#glossary summary{cursor:pointer;font-weight:600}
-#words{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0}
-#words button{background:#edf5e9;color:#27543d;border-radius:10px;padding:9px 11px;text-align:left}
-#words button:lang(en){background:#fff0cf;color:#73440c}
-#words button:active{background:#f9d271}
 
 body.locked{padding:0}
 #gate{display:grid;place-items:center;min-height:100vh;min-height:100svh;padding:22px;background:radial-gradient(ellipse at top left,#e5f4d7,transparent 58%),radial-gradient(ellipse at bottom right,#ffe5ae,transparent 65%)}
@@ -115,7 +109,6 @@ body.locked{padding:0}
 <button id="slow" aria-pressed="false">慢速</button>
 </header>
 <article><img alt=""><svg preserveAspectRatio="none" viewBox="0 0 1024 1536"></svg></article>
-<details id="glossary" hidden><summary>本页词句点读</summary><div id="words"></div></details>
 <footer><button id="prev">‹ 上一页</button><small></small><button id="next">下一页 ›</button></footer>
 </main></div>
 <script>
@@ -245,19 +238,6 @@ slow.onclick=()=>{
  audio.playbackRate=rate;
 };
 
-const glossary=get('#glossary'),wordList=get('#words');
-function words(rows,extra){
- const seen=new Set();
- for(const [t,p,zh,clip] of [...rows,...extra].sort((a,b)=>a[1][1]-b[1][1]||a[1][0]-b[1][0])){
-  if(seen.has(clip))continue;
-  seen.add(clip);
-  const button=document.createElement('button');
-  button.textContent=t;
-  button.lang=zh?'zh-CN':'en-US';
-  button.onclick=()=>speak(t,zh,clip);
-  wordList.append(button);
- }
-}
 function speak(text,zh,clip){
   clearTimeout(timer);
   if(zh && englishOnly)return;
@@ -337,9 +317,6 @@ function render(){
  retry=null;
  enable.hidden=true;
  map.replaceChildren();
- wordList.replaceChildren();
- glossary.open=false;
- glossary.hidden=true;
  const i=current;
  const [name,path,enPath,en]=pages[i];
  const rev=++revision;
@@ -354,11 +331,8 @@ function render(){
   if(rev!==revision||!loaded||!sheets[i])return;
   const [rows,englishRows,points]=sheets[i];
   out.textContent=englishOnly?'移到英文上听读，也可以点按':'鼠标移到文字上听读，也可以点按';
-  glossary.hidden=!englishRows;
   if(englishRows){
-   const sheet=englishOnly?englishRows:rows;
-   hotspots(sheet);
-   words(sheet,englishOnly?[]:englishRows);
+   hotspots(englishOnly?englishRows:rows);
   }else{
    hotspots(englishOnly?rows.filter(r=>!r[2]).map(([t,p,z,c],j)=>[t,points[j],false,c]):rows.filter(r=>i!==0||r[0]!=='loses tail'));
   }
