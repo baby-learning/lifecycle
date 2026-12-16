@@ -244,8 +244,9 @@ slow.onclick=()=>{
  slow.setAttribute('aria-pressed',rate!==1);
  audio.playbackRate=rate;
 };
-/* 熏听：依次朗读本页跟读文案 + 互动提问（双语模式下英文念完念中文） */
-let listenOn=false,listenSeq=0,ttsVoices=[];
+/* 熏听：依次朗读本页跟读文案 + 互动提问（双语模式下英文念完念中文）
+   优先播放「熏听音频/」里预生成的整句音频（跟读=与左侧点读同音色，问答=温柔女声），缺失时退回浏览器朗读 */
+let listenOn=false,listenSeq=0,ttsVoices=[],listenPlayer=null;
 function loadVoices(){try{ttsVoices=speechSynthesis.getVoices()||[]}catch{}}
 loadVoices();
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=loadVoices;
@@ -254,44 +255,84 @@ function pickVoice(lang){
  return ttsVoices.find(v=>v.lang.replace('_','-').toLowerCase().startsWith(ls))||
         ttsVoices.find(v=>v.lang.toLowerCase().startsWith(ls.slice(0,2)))||null;
 }
+function listenBase(){
+ const p=pages[current]&&pages[current][1];
+ return p?'熏听音频/'+p.split('/').slice(1).join('/').replace(/\.webp$/i,'')+'/':'';
+}
 function listenList(){
  const d=window.qaData&&window.qaData[current];
  if(!d)return[];
+ const base=listenBase();
  const out=[];
- const push=(en,zh)=>{if(en)out.push([en,'en-US']);if(!englishOnly&&zh)out.push([zh,'zh-CN']);};
- d.s.forEach(([en,zh])=>push(en,zh));
- d.q.forEach(([qe,qz,ae,az])=>{push(qe,qz);push(ae,az);});
+ const add=(txt,lang,file)=>out.push({txt,lang,file:base+file});
+ d.s.forEach(([en,zh],i)=>{
+  const no=String(i+1).padStart(2,'0');
+  if(en)add(en,'en','s'+no+'_en.mp3');
+  if(!englishOnly&&zh)add(zh,'zh','s'+no+'_zh.mp3');
+ });
+ d.q.forEach(([qe,qz,ae,az],i)=>{
+  const no='q'+(i+1);
+  if(qe)add(qe,'en',no+'_qen.mp3');
+  if(!englishOnly&&qz)add(qz,'zh',no+'_qzh.mp3');
+  if(ae)add(ae,'en',no+'_aen.mp3');
+  if(!englishOnly&&az)add(az,'zh',no+'_azh.mp3');
+ });
  return out;
+}
+function killPlayer(){
+ if(!listenPlayer)return;
+ listenPlayer.onended=null;listenPlayer.onerror=null;listenPlayer.onplaying=null;
+ listenPlayer.pause();listenPlayer.removeAttribute('src');listenPlayer.load();
+ listenPlayer=null;
 }
 function stopListen(){
  listenSeq++;listenOn=false;listen.setAttribute('aria-pressed',false);
  try{speechSynthesis.cancel()}catch{}
+ killPlayer();
+}
+function speakTTS(item,seq,next){
+ const u=new SpeechSynthesisUtterance(item.txt);
+ u.lang=item.lang==='en'?'en-US':'zh-CN';u.rate=rate;
+ const v=pickVoice(u.lang);if(v)u.voice=v;
+ let done=false;
+ const fin=()=>{if(done)return;done=true;if(seq===listenSeq)setTimeout(next,300)};
+ u.onend=fin;u.onerror=fin;
+ speechSynthesis.speak(u);
 }
 function startListen(){
  const seq=++listenSeq;
  audio.pause();clearTimeout(timer);enable.hidden=true;
+ killPlayer();
  const list=listenList();
  if(!list.length){stopListen();out.textContent='本页暂无熏听内容';return}
+ const pa=new Audio();
+ pa.playbackRate=rate;
+ listenPlayer=pa;
  let i=0;
- const step=()=>{
+ const next=()=>{
   if(seq!==listenSeq)return;
-  if(i>=list.length){listenOn=false;listen.setAttribute('aria-pressed',false);out.textContent='熏听结束';return}
-  const [text,lang]=list[i++];
-  out.textContent=text;
-  const u=new SpeechSynthesisUtterance(text);
-  u.lang=lang;u.rate=rate;
-  const v=pickVoice(lang);if(v)u.voice=v;
-  u.onend=()=>setTimeout(step,280);
-  u.onerror=()=>setTimeout(step,280);
-  speechSynthesis.speak(u);
+  if(i>=list.length){listenOn=false;listen.setAttribute('aria-pressed',false);out.textContent='熏听结束';killPlayer();return}
+  const item=list[i++];
+  out.textContent=item.txt;
+  let started=false;
+  const fallback=()=>{
+   if(seq!==listenSeq)return;
+   if(started)return;started=true;
+   speakTTS(item,seq,next);
+  };
+  pa.onended=()=>{if(seq===listenSeq)setTimeout(next,320)};
+  pa.onerror=fallback;
+  pa.src=item.file;
+  pa.play().then(()=>{started=true}).catch(fallback);
  };
- step();
+ next();
 }
 listen.onclick=()=>{
  if(listenOn){stopListen();out.textContent='';return}
  listenOn=true;listen.setAttribute('aria-pressed',true);
  startListen();
 };
+
 
 function speak(text,zh,clip){
   clearTimeout(timer);
