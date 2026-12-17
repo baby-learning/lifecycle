@@ -25,7 +25,8 @@ header .modes button{border:none;padding:7px 10px}
 #enable{background:#ffca41}
 .stage{--h:min(calc(100svh - 150px),calc((100vw - 292px)*0.7277));display:flex;gap:0;justify-content:center;align-items:flex-start}
 .stage article{width:calc(var(--h)*0.6667);height:var(--h);margin:0;border-radius:20px 0 0 20px}
-.side{width:calc(var(--h)*0.7071);height:var(--h);border-radius:0 20px 20px 0;overflow:hidden;box-shadow:0 6px 22px #19453012;background:#fffdf6;flex:none}
+.side{width:calc(var(--h)*0.7071);height:var(--h);border-radius:0 20px 20px 0;overflow:hidden;box-shadow:0 6px 22px #19453012;background:#fffdf6;flex:none;position:relative}
+#qasvg rect{fill:transparent;stroke:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .side img{width:100%;height:100%;object-fit:contain;display:block;user-select:none}
 @media(max-width:1080px){.stage article{width:min(100%,calc((100svh - 150px)*0.6666667));height:auto;border-radius:20px}.side{display:none}}
 @media(max-width:600px){main{padding:0}header{gap:5px;padding:6px 8px;height:56px;flex-wrap:nowrap}header span{display:none}h1{font-size:16px}output{font-size:12px;-webkit-line-clamp:1;height:1.36em}header button{font-size:13px;padding:6px 8px}article{width:min(100%,calc((100svh - 88px) * 0.6666667));border-radius:10px}}
@@ -42,7 +43,7 @@ nav button[aria-current=page]{background:#ffe7a3;font-weight:700}
 nav b{color:#97724f;font:13px system-ui;font-variant-numeric:tabular-nums;min-width:26px}
 nav em{font:12px system-ui;background:#def2dd;color:#235e39;padding:3px 7px;border-radius:10px;margin-left:auto}
 #menu,#dismiss,#veil{display:none}
-footer{display:flex;align-items:center;justify-content:space-between;padding:18px 6px}
+footer{display:flex;align-items:center;justify-content:center;gap:14px;padding:18px 6px}
 footer button{background:white;border-radius:18px;padding:9px 18px}
 button:disabled{opacity:.4}
 @media(max-width:860px){
@@ -88,14 +89,13 @@ body.locked{padding:0}
 <form autocomplete="off">
 <strong>🌱 萌宝英文乐园</strong>
 <h2>生命周期双语点读</h2>
-<label for="nickname">抖音昵称</label>
+<label for="nickname">请输入您的抖音昵称</label>
 <input id="nickname" placeholder="请输入抖音主页上的昵称(表情符号可以忽略)" autocapitalize="off" spellcheck="false" required maxlength="128">
 <button type="submit">进入点读</button>
 <p id="notice" role="alert"></p>
 <p>可省略🌸、🐻、❤️等表情，请保留标点和空格。纯表情昵称请完整输入。</p>
-<p id="refreshHint" role="status">刚关注「萌宝英文乐园」？粉丝名单每小时同步一次：</p>
+<p id="refreshHint" role="status">抖音关注「萌宝英文乐园」，粉丝名单更新规则：</p>
 <ul id="syncRule"><li>8:00–22:00 关注 → 下一个整点后即可进入</li><li>22:00–次日 8:00 关注 → 次日 8:00 后即可进入</li></ul>
-<p>时间到了重新输入昵称、点「进入点读」即可，无需刷新。</p>
 </form>
 </div>
 <div id="reader" hidden>
@@ -114,10 +114,11 @@ body.locked{padding:0}
 <button id="slow" aria-pressed="false">慢速</button>
 <button id="listen" aria-pressed="false">熏听</button>
 </header>
-<div class="stage"><article><img alt=""><svg preserveAspectRatio="none" viewBox="0 0 1024 1536"></svg></article><div class="side"><img id="qapic" alt="跟读提问页"></div></div>
+<div class="stage"><article><img alt=""><svg preserveAspectRatio="none" viewBox="0 0 1024 1536"></svg></article><div class="side"><img id="qapic" alt="跟读提问页"><svg id="qasvg" preserveAspectRatio="none" viewBox="0 0 1000 1414"></svg></div></div>
 <footer><button id="prev">‹ 上一页</button><small></small><button id="next">下一页 ›</button></footer>
 </main></div>
 <script src="跟读数据.js"></script>
+<script src="跟读框.js"></script>
 <script>
 const gate=document.querySelector('#gate'),form=gate.querySelector('form'),field=form.querySelector('input'),submit=form.querySelector('button'),notice=form.querySelector('#notice');
 const hint=form.querySelector('#refreshHint');
@@ -165,7 +166,7 @@ async function matches(name){
 form.onsubmit=async e=>{
  e.preventDefault();
  if(submit.disabled)return;
- if(!field.value.trim()){notice.textContent='请输入抖音昵称';return}
+ if(!field.value.trim()){notice.textContent='请输入您的抖音昵称';return}
  submit.disabled=field.readOnly=true;
  notice.textContent='正在核对昵称…';
  try{
@@ -265,33 +266,69 @@ function speakTTS(item,seq,next){
  u.onend=fin;u.onerror=fin;
  speechSynthesis.speak(u);
 }
-function startListen(){
+function sentenceItems(j){
+ const d=window.qaData&&window.qaData[current]; if(!d)return[];
+ const base=listenBase(), [en,zh]=d.s[j]||[], out=[], no=String(j+1).padStart(2,'0');
+ if(en)out.push({txt:en,lang:'en',file:base+'s'+no+'_en.mp3'});
+ if(!englishOnly&&zh)out.push({txt:zh,lang:'zh',file:base+'s'+no+'_zh.mp3'});
+ return out;
+}
+function qaItems(j){
+ const d=window.qaData&&window.qaData[current]; if(!d)return[];
+ const base=listenBase(), [qe,qz,ae,az]=d.q[j]||[], out=[], no='q'+(j+1);
+ if(qe)out.push({txt:qe,lang:'en',file:base+no+'_qen.mp3'});
+ if(!englishOnly&&qz)out.push({txt:qz,lang:'zh',file:base+no+'_qzh.mp3'});
+ if(ae)out.push({txt:ae,lang:'en',file:base+no+'_aen.mp3'});
+ if(!englishOnly&&az)out.push({txt:az,lang:'zh',file:base+no+'_azh.mp3'});
+ return out;
+}
+function playList(list,onEnd){
  const seq=++listenSeq;
  audio.pause();clearTimeout(timer);enable.hidden=true;
  killPlayer();
- const list=listenList();
- if(!list.length){stopListen();out.textContent='本页暂无熏听内容';return}
- const pa=new Audio();
- pa.playbackRate=rate;
- listenPlayer=pa;
+ if(!list||!list.length){onEnd&&onEnd();return}
+ const pa=new Audio(); pa.playbackRate=rate; listenPlayer=pa;
  let i=0;
  const next=()=>{
   if(seq!==listenSeq)return;
-  if(i>=list.length){listenOn=false;listen.setAttribute('aria-pressed',false);out.textContent='熏听结束';killPlayer();return}
+  if(i>=list.length){onEnd&&onEnd();return}
   const item=list[i++];
   out.textContent=item.txt;
   let started=false;
-  const fallback=()=>{
-   if(seq!==listenSeq)return;
-   if(started)return;started=true;
-   speakTTS(item,seq,next);
-  };
-  pa.onended=()=>{if(seq===listenSeq)setTimeout(next,320)};
+  const fallback=()=>{ if(seq!==listenSeq||started)return; started=true; speakTTS(item,seq,next) };
+  pa.onended=()=>{ if(seq===listenSeq)setTimeout(next,320) };
   pa.onerror=fallback;
   pa.src=item.file;
   pa.play().then(()=>{started=true}).catch(fallback);
  };
  next();
+}
+function tapPlay(list){
+ if(listenOn){listenOn=false;listen.setAttribute('aria-pressed',false)}
+ playList(list,()=>{killPlayer()});
+}
+function qaHotspots(i){
+ qaMap.replaceChildren();
+ const rects=window.qaRects&&window.qaRects[i];
+ const d=window.qaData&&window.qaData[i];
+ if(!rects||!d)return;
+ const W=1000,H=1414, put=(r,label,fn)=>{
+  const el=document.createElementNS(qaMap.namespaceURI,'rect');
+  el.setAttribute('x',r[0]*W); el.setAttribute('y',r[1]*H);
+  el.setAttribute('width',(r[2]-r[0])*W); el.setAttribute('height',(r[3]-r[1])*H);
+  el.setAttribute('aria-label',label);
+  el.onclick=fn;
+  qaMap.append(el);
+ };
+ rects.s.forEach((r,j)=>put(r,'跟读文案 '+(j+1),()=>tapPlay(sentenceItems(j))));
+ rects.q.forEach((r,j)=>put(r,'互动提问 '+(j+1),()=>tapPlay(qaItems(j))));
+}
+function startListen(){
+ const list=listenList();
+ if(!list.length){stopListen();out.textContent='本页暂无熏听内容';return}
+ playList(list,()=>{
+  listenOn=false;listen.setAttribute('aria-pressed',false);out.textContent='熏听结束';killPlayer();
+ });
 }
 listen.onclick=()=>{
  if(listenOn){stopListen();out.textContent='';return}
@@ -336,7 +373,7 @@ rows.forEach(([text,points,zh,clip])=>{
 });
 
 }
-const nav=get('nav'),search=get('aside input'),pic=get('article img'),qaPic=get('#qapic');
+const nav=get('nav'),search=get('aside input'),pic=get('article img'),qaPic=get('#qapic'),qaMap=get('#qasvg');
 let current=-1,revision=0;
 const categories='动物成长 植物生长 昆虫生命周期 自然循环 食物来源 身体变化 健康习惯 物品制作 交通工具 职业 生态系统 生活技能 海洋动物 水果'.split(' ');
 const groups=categories.map((title,k)=>{
@@ -408,6 +445,7 @@ function render(){
  pic.onerror=()=>out.textContent='图片加载失败，请刷新重试';
  pic.src='网页压缩图/'+(englishOnly?enPath:path);
  qaPic.src='网页压缩图/'+path.replace('lifecycle生命周期主题双语版','lifecycle生命周期主题跟读提问版');
+ qaHotspots(i);
  if(!sheets[i]){
   const script=document.createElement('script');
   script.src='点读数据/'+(i+1)+'.js';
