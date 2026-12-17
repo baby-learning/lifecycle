@@ -119,6 +119,7 @@ body.locked{padding:0}
 </main></div>
 <script src="跟读数据.js"></script>
 <script src="跟读框.js"></script>
+<script src="跟读框英文.js"></script>
 <script>
 const gate=document.querySelector('#gate'),form=gate.querySelector('form'),field=form.querySelector('input'),submit=form.querySelector('button'),notice=form.querySelector('#notice');
 const hint=form.querySelector('#refreshHint');
@@ -309,7 +310,7 @@ function tapPlay(list){
 }
 function qaHotspots(i){
  qaMap.replaceChildren();
- const rects=window.qaRects&&window.qaRects[i];
+ const rects=(englishOnly?window.qaRectsEn:window.qaRects)&&(englishOnly?window.qaRectsEn:window.qaRects)[i];
  const d=window.qaData&&window.qaData[i];
  if(!rects||!d)return;
  const W=1000,H=1414, put=(r,label,fn)=>{
@@ -444,7 +445,7 @@ function render(){
  };
  pic.onerror=()=>out.textContent='图片加载失败，请刷新重试';
  pic.src='网页压缩图/'+(englishOnly?enPath:path);
- qaPic.src='网页压缩图/'+path.replace('lifecycle生命周期主题双语版','lifecycle生命周期主题跟读提问版');
+ qaPic.src='网页压缩图/'+path.replace('lifecycle生命周期主题双语版',englishOnly?'lifecycle生命周期主题跟读提问版英文':'lifecycle生命周期主题跟读提问版');
  qaHotspots(i);
  if(!sheets[i]){
   const script=document.createElement('script');
