@@ -27,6 +27,11 @@ header .modes button{border:none;padding:7px 10px}
 .stage article{width:calc(var(--h)*0.6667);height:var(--h);margin:0;border-radius:20px 0 0 20px}
 .side{width:calc(var(--h)*0.7071);height:var(--h);border-radius:0 20px 20px 0;overflow:hidden;box-shadow:0 6px 22px #19453012;background:#fffdf6;flex:none;position:relative}
 #qasvg rect{fill:transparent;stroke:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@keyframes flipInRight{from{transform:perspective(1400px) rotateY(70deg);opacity:.2}to{transform:none;opacity:1}}
+@keyframes flipInLeft{from{transform:perspective(1400px) rotateY(-70deg);opacity:.2}to{transform:none;opacity:1}}
+.side.flipNext{animation:flipInRight .5s cubic-bezier(.22,.61,.36,1);transform-origin:left center}
+article.flipPrev{animation:flipInLeft .5s cubic-bezier(.22,.61,.36,1);transform-origin:right center}
+
 .side img{width:100%;height:100%;object-fit:contain;display:block;user-select:none}
 @media(max-width:1080px){.stage article{width:min(100%,calc((100svh - 150px)*0.6666667));height:auto;border-radius:20px}.side{display:none}}
 @media(max-width:600px){main{padding:0}header{gap:5px;padding:6px 8px;height:56px;flex-wrap:nowrap}header span{display:none}h1{font-size:16px}output{font-size:12px;-webkit-line-clamp:1;height:1.36em}header button{font-size:13px;padding:6px 8px}article{width:min(100%,calc((100svh - 88px) * 0.6666667));border-radius:10px}}
@@ -467,11 +472,29 @@ function render(){
  }
  if(listenOn)startListen();
 }
+function flipAnim(dir){
+ const t=dir>0?document.querySelector('.side'):document.querySelector('article');
+ if(!t)return;
+ t.classList.remove('flipNext','flipPrev');
+ void t.offsetWidth;
+ t.classList.add(dir>0?'flipNext':'flipPrev');
+ clearTimeout(flipAnim._t);
+ flipAnim._t=setTimeout(()=>t.classList.remove('flipNext','flipPrev'),560);
+}
+const preloaded=new Set();
+function preload(i){
+ if(!pages[i])return;
+ const path=pages[i][1], enPath=pages[i][2];
+ [path,enPath,path.replace('lifecycle生命周期主题双语版','lifecycle生命周期主题跟读提问版'),path.replace('lifecycle生命周期主题双语版','lifecycle生命周期主题跟读提问版英文')].forEach(p=>{
+  if(preloaded.has(p))return;preloaded.add(p);const im=new Image();im.src='网页压缩图/'+p;
+ });
+}
 function show(){
  const page=Number(location.hash.slice(1))-1;
  const i=pages[page]?page:0;
  drawer(false);
  if(i===current)return;
+ const prevPage=current;
  if(current>=0)buttons[current].removeAttribute('aria-current');
  current=i;
 
@@ -480,6 +503,8 @@ function show(){
  groups[pages[i][4]].open=true;
  buttons[i].scrollIntoView({block:'nearest'});
  render();
+ preload(i+1);preload(i-1);
+ if(prevPage>=0)flipAnim(i>prevPage?1:-1);
  get('footer small').textContent=(i+1)+' / '+pages.length;
  get('#prev').disabled=i===0;
  get('#next').disabled=i===pages.length-1;
