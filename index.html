@@ -155,7 +155,11 @@ function nicknameKey(name){
  return text.normalize('NFKC')||original;
 }
 async function matches(name){
- if(!window.readerChecks)await new Promise((resolve,reject)=>{
+ let checks=window.readerChecks;
+ if(!checks){
+  try{checks=await latestChecks()}catch{checks=null}
+ }
+ if(!checks)await new Promise((resolve,reject)=>{
   const script=document.createElement('script');
   script.src='access.js?v='+Date.now();
   const timer=setTimeout(reject,15000);
@@ -163,7 +167,9 @@ async function matches(name){
   script.onerror=()=>{clearTimeout(timer);reject()};
   document.head.append(script);
  });
- const [salt,values]=window.readerChecks;
+ checks=checks||window.readerChecks;
+ if(!checks)throw Error();
+ const [salt,values]=checks;
  const encoder=new TextEncoder();
  const key=await crypto.subtle.importKey('raw',encoder.encode(nicknameKey(name)),'PBKDF2',false,['deriveBits']);
  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:encoder.encode(salt),iterations:120000},key,256);
