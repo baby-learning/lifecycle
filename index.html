@@ -87,9 +87,41 @@ body.locked,body.home{padding:0}
 .book-body h3{font-size:21px;margin:2px 0 0;color:#492e14}
 .book-body h3 small{font-size:14px;font-weight:500;color:#926c42;margin-left:6px}
 .book-body p{margin:0;font-size:14px;line-height:1.6;color:#735533;flex:1}
-.book-cta{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;margin-top:6px;padding:10px 18px;border-radius:99px;background:#226446;color:white;font-size:14px;font-weight:650}
-.book-card:hover .book-cta{background:#1b5239}
+.book-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.book-cta{display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;border-radius:99px;background:#226446;color:white;font-size:14px;font-weight:650;transition:background .18s ease,transform .15s ease}
+.book-cta:hover{background:#1b5239}
+.book-cta-game{background:#e0456f}
+.book-cta-game:hover{background:#c5345d}
+.book-cover{cursor:pointer}
 @media(max-width:720px){.books{grid-template-columns:1fr;gap:18px}}
+/* 小金鱼互动小游戏全屏区 */
+#gfGame{min-height:100vh;min-height:100svh;padding:10px 14px 20px;background:radial-gradient(ellipse at top left,#e5f4d7,transparent 55%),radial-gradient(ellipse at bottom right,#ffe5ae,transparent 60%)}
+.gfg-wrap{max-width:1180px;margin:0 auto}
+.gfg-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:4px 0 10px}
+.gfg-top button{border-radius:99px;padding:8px 14px;background:white;border:1px solid #efd39d;font-size:14px;font-weight:650;white-space:nowrap}
+.gfg-top button[aria-pressed=true]{background:#e0456f;color:white;border-color:#e0456f}
+.gfg-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-right:auto}
+.gfg-top .modes{margin:0}
+.gfg-top .modes button{border:none;padding:6px 11px}
+.gfg-top .modes button[aria-pressed=true]{background:#86490b;color:white}
+#gfgHome{background:#fff8e6;color:#6c3e0d;border-color:#e6c98e}
+#gfgHint{background:#fff3c4;border-color:#ebc56a;color:#7a4a0a}
+.gfg-sub{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.gfg-dots{display:flex;flex-wrap:wrap;gap:6px}
+.gfg-dot{border-radius:99px;padding:5px 12px;background:#fffdf7;border:1px solid #e6d5b2;font-size:13px;font-weight:600;color:#6d4a23}
+.gfg-dot.on{background:#226446;color:#fff;border-color:#226446}
+.gfg-stars{font-size:15px;font-weight:700;color:#9b5306;background:#fff3c4;border:1px solid #ebc56a;border-radius:99px;padding:4px 12px}
+.gfg-banner{font-size:14px;font-weight:600;color:#5d3c1c;background:#fffdf7d9;border:1px solid #ecdcb9;border-radius:14px;padding:7px 14px;margin-bottom:10px;text-align:center}
+.gfg-stage{position:relative;margin:0 auto;width:min(100%,calc((100svh - 196px) * 1.7777778));aspect-ratio:1152/648;border-radius:22px;overflow:hidden;box-shadow:0 12px 34px rgba(73,46,20,.14);background:#fff}
+#gfgCanvas{width:100%;height:100%;display:block;touch-action:none;cursor:pointer;user-select:none}
+.gfg-modal{position:absolute;inset:0;background:rgba(42,27,12,.45);display:grid;place-items:center;padding:18px;z-index:5}
+.gfg-modal-card{background:#fffdf7;border:2px solid #f0d79f;border-radius:26px;padding:24px 26px;max-width:440px;width:100%;text-align:center;box-shadow:0 18px 46px rgba(42,27,12,.25)}
+.gfg-modal-card h3{font-size:23px;margin:0 0 10px;color:#492e14}
+.gfg-modal-card p{margin:0 0 18px;font-size:15px;line-height:1.6;color:#735533}
+.gfg-modal-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.gfg-btn-primary{padding:11px 20px;border-radius:99px;background:#e0456f;color:white;font-size:15px;font-weight:700}
+.gfg-btn-ghost{padding:11px 18px;border-radius:99px;background:#f5ead2;color:#6c3e0d;font-size:14px;font-weight:650}
+@media(max-width:640px){#gfGame{padding:8px 8px 16px}.gfg-top{gap:6px}.gfg-top button{font-size:12.5px;padding:6px 10px}.gfg-dot{font-size:12px;padding:4px 9px}.gfg-banner{font-size:13px;padding:6px 10px}.gfg-stage{width:100%;border-radius:14px}}
 /* 返回首页按钮 */
 .back-home{display:flex;align-items:center;gap:6px;width:100%;padding:9px 12px;margin:0 0 14px;border-radius:12px;background:#f7ecd2;color:#6c3e0d;font-size:14px;font-weight:650}
 .back-home:hover{background:#f0dfb8}
@@ -146,24 +178,24 @@ header .home-pill:hover{background:#f7e8c2}
 <p>点选下方绘本进入互动点读，支持随时返回切换</p>
 </div>
 <div class="books">
-<button class="book-card" id="openLifecycle" type="button">
-<div class="book-cover"><img src="网页压缩图/lifecycle-cover.webp" alt="lifecycle 生命周期"></div>
+<div class="book-card" id="cardLifecycle">
+<div class="book-cover" id="coverLifecycle"><img src="网页压缩图/lifecycle-cover.webp" alt="lifecycle 生命周期"></div>
 <div class="book-body">
 <div class="book-tags"><span class="green">14 大主题 · 141 页</span><span>中文 / 英文</span><span>跟读提问 · 熏听</span></div>
 <h3>lifecycle 生命周期</h3>
-<p>涵盖动物成长、植物生长、昆虫、自然循环、食物来源与生活技能等 141 页双语点读海报与跟读问答。</p>
-<span class="book-cta">进入点读 ›</span>
+<p>涵盖动物成长、植物生长、昆虫、自然循环、食物来源与生活技能等 141 页点读海报与跟读问答。</p>
+<div class="book-actions"><button class="book-cta" id="openLifecycle" type="button">进入点读 ›</button></div>
 </div>
-</button>
-<button class="book-card" id="openGoldfish" type="button">
-<div class="book-cover"><img src="网页压缩图/小金鱼逃走了/英文版/01.webp" alt="小金鱼逃走了"></div>
+</div>
+<div class="book-card" id="cardGoldfish">
+<div class="book-cover" id="coverGoldfish"><img src="网页压缩图/小金鱼逃走了/英文版/01.webp" alt="小金鱼逃走了"></div>
 <div class="book-body">
-<div class="book-tags"><span class="green">13 页完整绘本</span><span>英文 / 中文切换</span><span>点读 · 精读模式</span></div>
+<div class="book-tags"><span class="green">13 页完整绘本</span><span>英文 / 中文切换</span><span>点读 · 精读 · 互动小游戏</span></div>
 <h3>小金鱼逃走了 <small>The Goldfish Got Away</small></h3>
-<p>五味太郎经典视觉寻找绘本，一页一图沉浸翻阅，点击英文或中文文字区域即可听读对应语音。</p>
-<span class="book-cta">进入点读 ›</span>
+<p>五味太郎经典视觉寻找绘本，支持中英点读、双角色亲子精读，还可以和宝宝一起玩四关「寻找小金鱼」互动小游戏！</p>
+<div class="book-actions"><button class="book-cta" id="openGoldfish" type="button">进入点读 ›</button><button class="book-cta book-cta-game" id="openGoldfishGame" type="button">🐠 寻找小金鱼</button></div>
 </div>
-</button>
+</div>
 </div>
 </div>
 </div>
@@ -210,11 +242,42 @@ header .home-pill:hover{background:#f7e8c2}
 <div id="gfStage"><div id="gfCard"><img id="gfPic" alt="小金鱼逃走了"><svg id="gfSvg" preserveAspectRatio="none" viewBox="0 0 1152 648"></svg></div></div>
 <footer id="gfFooter"><button id="gfPrev">‹ 上一页</button><small id="gfCount"></small><button id="gfNext">下一页 ›</button></footer>
 </main></div>
+<div id="gfGame" hidden>
+<div class="gfg-wrap">
+<div class="gfg-top">
+<button id="gfgHome" type="button">‹ 首页</button>
+<div class="gfg-tabs" role="tablist" aria-label="小金鱼关卡">
+<button id="gfgTab1" type="button" aria-pressed="true">1 躲猫猫</button>
+<button id="gfgTab2" type="button" aria-pressed="false">2 游动学词</button>
+<button id="gfgTab3" type="button" aria-pressed="false">3 鱼群找主角</button>
+<button id="gfgTab4" type="button" aria-pressed="false">4 水下吃虫</button>
+</div>
+<div class="modes" role="group" aria-label="游戏语言">
+<button id="gfgEn" type="button" aria-pressed="true">英文</button>
+<button id="gfgZh" type="button" aria-pressed="false">中文</button>
+</div>
+<button id="gfgHint" type="button">💡 提示</button>
+</div>
+<div class="gfg-sub" id="gfgSub"></div>
+<div class="gfg-banner" id="gfgBanner">Where is the goldfish? Tap to find it!</div>
+<div class="gfg-stage">
+<canvas id="gfgCanvas" width="1152" height="648"></canvas>
+<div class="gfg-modal" id="gfgModal" hidden>
+<div class="gfg-modal-card">
+<h3 id="gfgModalTitle"></h3>
+<p id="gfgModalDesc"></p>
+<div class="gfg-modal-btns" id="gfgModalBtns"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
 <script src="跟读数据.js"></script>
 <script src="跟读框.js"></script>
 <script src="跟读框英文.js"></script>
 <script src="小金鱼数据.js"></script>
 <script src="小金鱼精读数据.js"></script>
+<script src="小金鱼游戏.js"></script>
 <script>
 const gate=document.querySelector('#gate'),form=gate.querySelector('form'),field=form.querySelector('input'),submit=form.querySelector('button'),notice=form.querySelector('#notice');
 const hint=form.querySelector('#refreshHint');
@@ -1306,11 +1369,16 @@ function initApp(){
  const homeEl=document.querySelector('#home');
  const readerEl=document.querySelector('#reader');
  const gfEl=document.querySelector('#gf');
+ const gfGameEl=document.querySelector('#gfGame');
  const lc=createLifecycleReader();
  const gf=createGoldfishReader();
+ const gfg=window.createGoldfishGame?window.createGoldfishGame():{open(){},close(){},onKey(){}};
  let activeView='';
- document.querySelector('#openLifecycle').onclick=()=>{location.hash='lifecycle/'+(lc.lastPage()+1)};
- document.querySelector('#openGoldfish').onclick=()=>{location.hash='goldfish/'+(gf.lastPage()+1)};
+ const openLc=()=>{location.hash='lifecycle/'+(lc.lastPage()+1)};
+ const openGf=()=>{location.hash='goldfish/'+(gf.lastPage()+1)};
+ document.querySelector('#openLifecycle').onclick=document.querySelector('#coverLifecycle').onclick=openLc;
+ document.querySelector('#openGoldfish').onclick=document.querySelector('#coverGoldfish').onclick=openGf;
+ document.querySelector('#openGoldfishGame').onclick=()=>{location.hash='goldfish-game/1'};
  function parseRoute(){
   const raw=location.hash.replace(/^#/,'').trim();
   if(!raw||raw==='home')return {view:'home',page:0};
@@ -1319,6 +1387,8 @@ function initApp(){
   if(mLc)return {view:'lifecycle',page:mLc[1]?Math.max(0,Number(mLc[1])-1):lc.lastPage()};
   const mGf=raw.match(/^goldfish(?:\/(\d+))?$/);
   if(mGf)return {view:'goldfish',page:mGf[1]?Math.max(0,Number(mGf[1])-1):gf.lastPage()};
+  const mGfg=raw.match(/^goldfish-game(?:\/(\d+))?$/);
+  if(mGfg)return {view:'gfgame',page:mGfg[1]?Number(mGfg[1]):1};
   return {view:'home',page:0};
  }
  function applyRoute(){
@@ -1327,11 +1397,13 @@ function initApp(){
   if(!sameView){
    if(activeView==='lifecycle')lc.close();
    if(activeView==='goldfish')gf.close();
+   if(activeView==='gfgame')gfg.close();
    document.body.classList.remove('open');
    homeEl.hidden=view!=='home';
    readerEl.hidden=view!=='lifecycle';
    gfEl.hidden=view!=='goldfish';
-   document.body.classList.toggle('home',view==='home');
+   gfGameEl.hidden=view!=='gfgame';
+   document.body.classList.toggle('home',view==='home'||view==='gfgame');
    activeView=view;
   }
   if(view==='home'){
@@ -1341,12 +1413,15 @@ function initApp(){
    lc.open(page, sameView);
   }else if(view==='goldfish'){
    gf.open(page, sameView);
+  }else if(view==='gfgame'){
+   gfg.open(page);
   }
  }
  window.onhashchange=applyRoute;
  document.onkeydown=e=>{
   if(activeView==='lifecycle')lc.onKey(e);
   else if(activeView==='goldfish')gf.onKey(e);
+  else if(activeView==='gfgame')gfg.onKey(e);
  };
  applyRoute();
  // 点击动效：录屏时能看清点了哪里（指针位置涟漪）
