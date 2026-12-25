@@ -1,0 +1,1376 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>萌宝英文乐园 · 双语绘本点读</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff6df;color:#492e14;font:16px system-ui,sans-serif}
+main{max-width:1240px;margin:auto;padding:0 12px 24px}
+header{position:sticky;top:0;z-index:4;display:flex;gap:10px;align-items:center;height:82px;overflow:hidden;background:#fff6dff7;padding:12px 0}
+header span{font-size:33px;flex:none}
+h1{font-size:19px;margin:0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+output{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;height:2.72em;line-height:1.36;font-size:14px;color:#78512e;overflow:hidden;overflow-wrap:anywhere}
+section{flex:1;min-width:0}
+button{font:inherit;cursor:pointer;border:0;padding:0;background:transparent;color:inherit}
+header button{border-radius:30px;padding:9px 14px;background:white;border:1px solid #efd39d;font-size:14px;font-weight:600}
+header button[aria-pressed=true]{background:#86490b;color:white}
+article{position:relative;margin:0 auto;width:min(100%,calc((100svh - 150px) * 0.6666667));aspect-ratio:1024/1536;height:auto;min-height:0;border-radius:20px;overflow:hidden;box-shadow:0 6px 22px #19453012;background:#fffdf6}
+img{width:100%;height:100%;object-fit:contain;display:block;user-select:none}
+svg{position:absolute;inset:0;width:100%;height:100%}
+.english polygon[lang="zh-CN"]{display:none}
+polygon{fill:transparent;stroke:none;outline:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.modes{display:flex;background:white;border:1px solid #efd39d;border-radius:30px;padding:2px}
+header .modes button{border:none;padding:7px 10px}
+#enable{background:#ffca41}
+.stage{--h:min(calc(100svh - 150px),calc((100vw - 292px)*0.7277));display:flex;gap:0;justify-content:center;align-items:flex-start}
+.stage article{width:calc(var(--h)*0.6667);height:var(--h);margin:0;border-radius:20px 0 0 20px}
+.side{width:calc(var(--h)*0.7071);height:var(--h);border-radius:0 20px 20px 0;overflow:hidden;box-shadow:0 6px 22px #19453012;background:#fffdf6;flex:none;position:relative}
+#qasvg rect{fill:transparent;stroke:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@keyframes flipInRight{from{transform:perspective(1400px) rotateY(70deg);opacity:.2}to{transform:none;opacity:1}}
+@keyframes flipInLeft{from{transform:perspective(1400px) rotateY(-70deg);opacity:.2}to{transform:none;opacity:1}}
+.side.flipNext{animation:flipInRight .5s cubic-bezier(.22,.61,.36,1);transform-origin:left center}
+article.flipPrev{animation:flipInLeft .5s cubic-bezier(.22,.61,.36,1);transform-origin:right center}
+
+.side img{width:100%;height:100%;object-fit:contain;display:block;user-select:none}
+@media(max-width:1080px){.stage article{width:min(100%,calc((100svh - 150px)*0.6666667));height:auto;border-radius:20px}.side{display:none}}
+@media(max-width:600px){main{padding:0}header{gap:5px;padding:6px 8px;height:56px;flex-wrap:nowrap}header span{display:none}h1{font-size:16px}output{font-size:12px;-webkit-line-clamp:1;height:1.36em}header button{font-size:13px;padding:6px 8px}article{width:min(100%,calc((100svh - 88px) * 0.6666667));border-radius:10px}}
+[hidden]{display:none!important}
+body{padding-left:252px}
+aside{position:fixed;inset:0 auto 0 0;width:252px;display:flex;flex-direction:column;background:#fffdf6;border-right:1px solid #eddfbd;z-index:8;padding:20px 12px 0}
+aside strong{font-size:19px;display:flex;align-items:center;gap:8px;padding:0 6px}
+aside small{font-size:13px;color:#926c42;margin-left:auto}
+input{font:inherit;font-size:15px;background:white;border:1px solid #e6d9bc;border-radius:12px;padding:10px;margin:16px 2px 10px;min-width:0}
+nav{overflow:auto;overscroll-behavior:contain;padding:0 3px 22px}
+nav button{display:flex;align-items:center;gap:10px;width:100%;padding:11px 10px;border-radius:12px;text-align:left;margin:2px 0}
+nav button:hover{background:#f8f0db}
+nav button[aria-current=page]{background:#ffe7a3;font-weight:700}
+nav b{color:#97724f;font:13px system-ui;font-variant-numeric:tabular-nums;min-width:26px}
+nav em{font:12px system-ui;background:#def2dd;color:#235e39;padding:3px 7px;border-radius:10px;margin-left:auto}
+#menu,#dismiss,#veil,#gfMenu,#gfDismiss,#gfVeil{display:none}
+footer{display:flex;align-items:center;justify-content:center;gap:14px;padding:18px 6px}
+footer button{background:white;border-radius:18px;padding:9px 18px}
+button:disabled{opacity:.4}
+@media(max-width:860px){
+ body{padding:0}
+ aside{display:none}
+ body.open aside{display:flex}
+ #menu,#dismiss,body.open #veil,#gfMenu,#gfDismiss,body.open #gfVeil{display:block}
+ #veil,#gfVeil{position:fixed;inset:0;background:#261a0c60;z-index:7}
+ #dismiss,#gfDismiss{padding:4px;font-size:19px}
+}
+@media(max-width:600px){header section{min-width:95px}header .modes button{padding:7px}output{font-size:12px}#lcHomeBar{display:none}}
+nav summary{cursor:pointer;font-weight:650;padding:12px 4px;border-bottom:1px solid #efe7d5}
+nav small{display:block;margin:2px 0 0;font-weight:400;font-size:12px}
+summary small{padding-left:21px}
+nav button{padding:8px 6px;font-size:15px}
+nav details[open] summary{color:#804209}
+header{flex-wrap:wrap}
+
+body.locked,body.home{padding:0}
+/* 首页绘本菜单 */
+#home{min-height:100vh;min-height:100svh;padding:clamp(28px,5vw,56px) 20px 48px;background:radial-gradient(ellipse at top left,#e5f4d7,transparent 55%),radial-gradient(ellipse at bottom right,#ffe5ae,transparent 60%)}
+.home-inner{max-width:940px;margin:0 auto}
+.home-head{text-align:center;margin-bottom:clamp(24px,4vw,40px)}
+.home-brand{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:99px;background:#fffdf7;border:1px solid #e9dbbd;color:#226446;font-size:14px;font-weight:700}
+.home-head h2{font-size:clamp(26px,4vw,34px);margin:14px 0 8px;color:#492e14}
+.home-head p{margin:0;color:#78512e;font-size:15px}
+.books{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.book-card{display:flex;flex-direction:column;text-align:left;background:#fffdf7;border:1px solid #e9dbbd;border-radius:26px;overflow:hidden;box-shadow:0 12px 34px #74552414;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.book-card:hover{transform:translateY(-4px);box-shadow:0 18px 42px #74552420;border-color:#d8b779}
+.book-cover{position:relative;aspect-ratio:16/10;background:#fff6df;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:14px}
+.book-cover img{width:100%;height:100%;object-fit:contain;border-radius:12px;filter:drop-shadow(0 6px 14px rgba(73,46,20,.14))}
+.book-body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
+.book-tags{display:flex;flex-wrap:wrap;gap:6px}
+.book-tags span{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:#f4ead2;color:#7a4a16}
+.book-tags span.green{background:#def2dd;color:#226446}
+.book-body h3{font-size:21px;margin:2px 0 0;color:#492e14}
+.book-body h3 small{font-size:14px;font-weight:500;color:#926c42;margin-left:6px}
+.book-body p{margin:0;font-size:14px;line-height:1.6;color:#735533;flex:1}
+.book-cta{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;margin-top:6px;padding:10px 18px;border-radius:99px;background:#226446;color:white;font-size:14px;font-weight:650}
+.book-card:hover .book-cta{background:#1b5239}
+@media(max-width:720px){.books{grid-template-columns:1fr;gap:18px}}
+/* 返回首页按钮 */
+.back-home{display:flex;align-items:center;gap:6px;width:100%;padding:9px 12px;margin:0 0 14px;border-radius:12px;background:#f7ecd2;color:#6c3e0d;font-size:14px;font-weight:650}
+.back-home:hover{background:#f0dfb8}
+header .home-pill{background:#fff8e6;color:#6c3e0d;border-color:#e6c98e;white-space:nowrap;flex:none}
+header .home-pill:hover{background:#f7e8c2}
+/* 小金鱼逃走了单图点读页 */
+#gfStage{display:flex;justify-content:center;align-items:center;padding:4px 0 0}
+#gfCard{position:relative;margin:0 auto;width:min(100%,calc((100svh - 156px) * 1.7777778));aspect-ratio:1152/648;height:auto;min-height:0;border-radius:20px;overflow:hidden;box-shadow:0 8px 28px #19453016;background:#fff}
+#gfSvg rect{fill:transparent;stroke:none;outline:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#gfEnable{background:#ffca41}
+#gfRead{white-space:nowrap;flex:none}
+#gfAside nav em.art{background:#f2ead8;color:#856642}
+@media(max-width:600px){#gfStage{padding:8px}#gfCard{width:min(100%,calc((100svh - 110px) * 1.7777778));border-radius:12px}#gfHeader section{min-width:68px}}
+#gate{display:grid;place-items:center;min-height:100vh;min-height:100svh;padding:22px;background:radial-gradient(ellipse at top left,#e5f4d7,transparent 58%),radial-gradient(ellipse at bottom right,#ffe5ae,transparent 65%)}
+#gate form{background:#fffdf7;border:1px solid #e9dbbd;box-shadow:0 15px 48px #74552416;border-radius:28px;width:min(100%,410px);padding:34px clamp(20px,6vw,36px);text-align:center}
+#gate strong{color:#347055;font-size:15px}
+#gate h2{font-size:24px;margin:12px 0 24px}
+#gate label{display:block;text-align:left;font-weight:600}
+#nickname,#gate button{width:100%;font-size:16px;border-radius:14px;padding:14px;margin:9px 0}
+#nickname::placeholder{font-size:clamp(11px,3.25vw,14px)}
+#nickname:focus{outline:2px solid #347055}
+#gate button{background:#226446;color:white;font-weight:650}
+#gate p{margin:10px 0 0;line-height:1.65;font-size:14px;color:#735533}
+#gate #syncRule{margin:8px 0 0;padding-left:18px;text-align:left;font-size:13.5px;line-height:1.75;color:#735533}
+#gate #notice{color:#a03218;font-weight:600}
+/* 点击动效：录屏时能看清点了哪里 */
+#tapLayer{position:fixed;inset:0;pointer-events:none;z-index:60}
+.tap-ring,.tap-dot{position:absolute;border-radius:50%}
+.tap-ring{width:16px;height:16px;margin:-8px 0 0 -8px;border:2.5px solid #ff1f4b;box-shadow:0 0 0 2px #ffffffcc,0 0 12px #ff1f4bcc;animation:tapRing .75s linear forwards}
+.tap-dot{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;background:#ff1f4b;box-shadow:0 0 0 2px #fff;animation:tapDot .5s linear forwards}
+@keyframes tapRing{from{transform:scale(.5);opacity:1}to{transform:scale(1.9);opacity:0}}
+@keyframes tapDot{from{transform:scale(1);opacity:.95}to{transform:scale(.25);opacity:0}}
+@media(prefers-reduced-motion:reduce){.tap-ring,.tap-dot{animation-duration:.01s}}
+</style>
+<body class="locked">
+<div id="gate">
+<form autocomplete="off">
+<strong>🌱 萌宝英文乐园</strong>
+<h2>双语绘本互动点读</h2>
+<label for="nickname">请输入您的抖音 / 小红书昵称</label>
+<input id="nickname" placeholder="抖音或小红书主页昵称（表情可忽略，区分大小写）" autocapitalize="off" spellcheck="false" required maxlength="128">
+<button type="submit">进入点读</button>
+<p id="notice" role="alert"></p>
+<p>两个平台的粉丝名单都支持，输入任一昵称即可。可省略🌸、🐻、❤️等表情，需保留标点、空格和大小写；纯表情昵称请完整输入。</p>
+<p id="refreshHint" role="status">关注「萌宝英文乐园」抖音号 / 小红书号，粉丝名单更新时间：</p>
+<ul id="syncRule"><li>8:00–22:00 关注 → 下一个整点后即可进入</li><li>22:00–次日 8:00 关注 → 次日 8:00 后即可进入</li></ul>
+</form>
+</div>
+<div id="home" hidden>
+<div class="home-inner">
+<div class="home-head">
+<span class="home-brand">🌱 萌宝英文乐园</span>
+<h2>选择一本点读绘本</h2>
+<p>点选下方绘本进入互动点读，支持随时返回切换</p>
+</div>
+<div class="books">
+<button class="book-card" id="openLifecycle" type="button">
+<div class="book-cover"><img src="网页压缩图/lifecycle-cover.webp" alt="lifecycle 生命周期"></div>
+<div class="book-body">
+<div class="book-tags"><span class="green">14 大主题 · 141 页</span><span>中文 / 英文</span><span>跟读提问 · 熏听</span></div>
+<h3>lifecycle 生命周期</h3>
+<p>涵盖动物成长、植物生长、昆虫、自然循环、食物来源与生活技能等 141 页双语点读海报与跟读问答。</p>
+<span class="book-cta">进入点读 ›</span>
+</div>
+</button>
+<button class="book-card" id="openGoldfish" type="button">
+<div class="book-cover"><img src="网页压缩图/小金鱼逃走了/英文版/01.webp" alt="小金鱼逃走了"></div>
+<div class="book-body">
+<div class="book-tags"><span class="green">13 页完整绘本</span><span>英文 / 中文切换</span><span>点读 · 精读模式</span></div>
+<h3>小金鱼逃走了 <small>The Goldfish Got Away</small></h3>
+<p>五味太郎经典视觉寻找绘本，一页一图沉浸翻阅，点击英文或中文文字区域即可听读对应语音。</p>
+<span class="book-cta">进入点读 ›</span>
+</div>
+</button>
+</div>
+</div>
+</div>
+<div id="reader" hidden>
+<button id="veil" aria-label="关闭目录"></button>
+<aside>
+<button class="back-home" id="lcHome" type="button">‹ 返回绘本首页</button>
+<strong>🌱 主题目录 <small>141 页</small><button id="dismiss" aria-label="关闭目录">×</button></strong>
+<input type="search" placeholder="搜索主题或页码" aria-label="搜索主题或页码">
+<nav aria-label="主题目录"></nav><p hidden id="empty">没有找到相关主题</p></aside>
+<main><header>
+<button id="menu">目录</button>
+<button class="home-pill" id="lcHomeBar" type="button">‹ 首页</button>
+<span></span><section><h1></h1><output></output></section>
+<button hidden id="enable">开启声音</button>
+<div class="modes" role="group" aria-label="点读语言">
+<button id="english" aria-pressed="false">英文</button>
+<button id="both" aria-pressed="true">中文</button>
+</div>
+<button id="slow" aria-pressed="false">慢速</button>
+<button id="listen" aria-pressed="false">熏听</button>
+</header>
+<div class="stage"><article><img alt=""><svg preserveAspectRatio="none" viewBox="0 0 1024 1536"></svg></article><div class="side"><img id="qapic" alt="跟读提问页"><svg id="qasvg" preserveAspectRatio="none" viewBox="0 0 1000 1414"></svg></div></div>
+<footer><button id="prev">‹ 上一页</button><small></small><button id="next">下一页 ›</button></footer>
+</main></div>
+<div id="gf" hidden>
+<button id="gfVeil" aria-label="关闭目录"></button>
+<aside id="gfAside">
+<button class="back-home" id="gfHome" type="button">‹ 返回绘本首页</button>
+<strong>🐠 小金鱼逃走了 <small>13 页</small><button id="gfDismiss" aria-label="关闭目录">×</button></strong>
+<nav id="gfNav" aria-label="绘本页码"></nav>
+</aside>
+<main><header id="gfHeader">
+<button id="gfMenu">目录</button>
+<button class="home-pill" id="gfHomeBar" type="button">‹ 首页</button>
+<span>🐠</span><section><h1 id="gfTitle">The Goldfish Got Away</h1><output id="gfOut"></output></section>
+<button hidden id="gfEnable">开启声音</button>
+<div class="modes" role="group" aria-label="点读语言">
+<button id="gfEn" aria-pressed="true">英文</button>
+<button id="gfZh" aria-pressed="false">中文</button>
+</div>
+<button id="gfRead" aria-pressed="false">精读模式</button>
+</header>
+<div id="gfStage"><div id="gfCard"><img id="gfPic" alt="小金鱼逃走了"><svg id="gfSvg" preserveAspectRatio="none" viewBox="0 0 1152 648"></svg></div></div>
+<footer id="gfFooter"><button id="gfPrev">‹ 上一页</button><small id="gfCount"></small><button id="gfNext">下一页 ›</button></footer>
+</main></div>
+<script src="跟读数据.js"></script>
+<script src="跟读框.js"></script>
+<script src="跟读框英文.js"></script>
+<script src="小金鱼数据.js"></script>
+<script src="小金鱼精读数据.js"></script>
+<script>
+const gate=document.querySelector('#gate'),form=gate.querySelector('form'),field=form.querySelector('input'),submit=form.querySelector('button'),notice=form.querySelector('#notice');
+const hint=form.querySelector('#refreshHint');
+async function latestChecks(){
+ try{return await readChecks(false)}
+ catch{return readChecks(true)}
+}
+async function readChecks(backup){
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),10000);
+ try{
+  const base=backup?'https://raw.githubusercontent.com/baby-learning/lifecycle/main/access.js?t=':
+   'https://api.github.com/repos/baby-learning/lifecycle/contents/access.js?ref=main&t=';
+  const response=await fetch(base+Date.now(),
+   {cache:'no-store',credentials:'omit',signal:controller.signal});
+  if(!response.ok)throw Error();
+  const source=(backup?await response.text():atob((await response.json()).content)).trim();
+  if(!source.startsWith('window.readerChecks=')||!source.endsWith(';'))throw Error();
+  const [salt,values]=JSON.parse(source.slice('window.readerChecks='.length,-1));
+  if(!/^[a-f0-9]{32}$/.test(salt)||!Array.isArray(values)||!values.length||
+     !values.every(v=>/^[a-f0-9]{64}$/.test(v)))throw Error();
+  return [salt,values];
+ }finally{clearTimeout(timeout)}
+}
+function nicknameKey(name){
+ const original=name.trim().normalize('NFKC');
+ const text=original.replace(/(?:[0-9#*]\ufe0f?\u20e3|[⌚-⌛⏩-⏬⏰⏳◽-◾☔-☕♈-♓♥♿⚓⚡⚪-⚫⚽-⚾⛄-⛅⛎⛔⛪⛲-⛳⛵⛺⛽✅✊-✋✨❌❎❓-❕❗❣-❤➕-➗➰➿⬛-⬜⭐⭕🀄🃏🆎🆑-🆚🇦-🇿🈁🈚🈯🈲-🈶🈸-🈺🉐-🉑🌀-🌠🌭-🌵🌷-🍼🍾-🎓🎠-🏊🏏-🏓🏠-🏰🏴🏸-🐾👀👂-📼📿-🔽🕋-🕎🕐-🕧🕺🖕-🖖🖤🗻-🙏🚀-🛅🛌🛐-🛒🛕-🛘🛜-🛟🛫-🛬🛴-🛼🟠-🟫🟰🤌-🤺🤼-🥅🥇-🧿🩰-🩼🪀-🪊🪎-🫆🫈🫍-🫜🫟-🫪🫯-🫸](?:[\ufe0e\ufe0f]|[\u{e0020}-\u{e007f}])*|[©®‼⁉™ℹ↔↕↖↗↘↙↩↪⌨⏏⏭⏮⏯⏱⏲⏸⏹⏺Ⓜ▪▫▶◀◻◼☀☁☂☃☄☎☑☘☝☠☢☣☦☪☮☯☸☹☺♀♂♟♠♣♥♦♨♻♾⚒⚔⚕⚖⚗⚙⚛⚜⚠⚧⚰⚱⛈⛏⛑⛓⛩⛰⛱⛴⛷⛸⛹✂✈✉✌✍✏✒✔✖✝✡✳✴❄❇❣❤➡⤴⤵⬅⬆⬇〰〽㊗㊙🅰🅱🅾🅿🈂🈷🌡🌤🌥🌦🌧🌨🌩🌪🌫🌬🌶🍽🎖🎗🎙🎚🎛🎞🎟🏋🏌🏍🏎🏔🏕🏖🏗🏘🏙🏚🏛🏜🏝🏞🏟🏳🏵🏷🐿👁📽🕉🕊🕯🕰🕳🕴🕵🕶🕷🕸🕹🖇🖊🖋🖌🖍🖐🖥🖨🖱🖲🖼🗂🗃🗄🗑🗒🗓🗜🗝🗞🗡🗣🗨🗯🗳🗺🛋🛍🛎🛏🛠🛡🛢🛣🛤🛥🛩🛰🛳]\ufe0f)\u200d?/gu,'').trim();
+ return text.normalize('NFKC')||original;
+}
+async function matches(name){
+ let checks=window.readerChecks;
+ if(!checks){
+  try{checks=await latestChecks()}catch{checks=null}
+ }
+ if(!checks)await new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='access.js?v='+Date.now();
+  const timer=setTimeout(reject,15000);
+  script.onload=()=>{clearTimeout(timer);resolve()};
+  script.onerror=()=>{clearTimeout(timer);reject()};
+  document.head.append(script);
+ });
+ checks=checks||window.readerChecks;
+ if(!checks)throw Error();
+ const [salt,values]=checks;
+ const encoder=new TextEncoder();
+ const key=await crypto.subtle.importKey('raw',encoder.encode(nicknameKey(name)),'PBKDF2',false,['deriveBits']);
+ const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:encoder.encode(salt),iterations:120000},key,256);
+ return values.includes(Array.from(new Uint8Array(bits),x=>x.toString(16).padStart(2,'0')).join(''));
+}
+form.onsubmit=async e=>{
+ e.preventDefault();
+ if(submit.disabled)return;
+ if(!field.value.trim()){notice.textContent='请输入您的抖音 / 小红书昵称';return}
+ submit.disabled=field.readOnly=true;
+ notice.textContent='正在核对昵称…';
+ try{
+  if(!await matches(field.value)){
+   notice.textContent='没查到你的昵称：请确认已关注「萌宝英文乐园」抖音号或小红书号，昵称与主页一致（区分大小写）；刚关注请看上方同步时间。';
+   window.readerChecks=null;
+   return;
+  }
+ }catch{
+  notice.textContent='暂时无法验证，请检查网络或换用新版浏览器重试。';
+  return;
+ }finally{submit.disabled=field.readOnly=false}
+ field.value='';
+ gate.remove();
+ document.body.classList.remove('locked');
+ initApp();
+};
+// 按页加载的点读数据脚本也需要访问这个数组。
+const sheets=[[[["Frog",[107.52,49.15,230.4,46.08,239.62,105.98,436.22,89.09,443.9,231.94,127.49,248.83],false,"aab6b51a77aad59"],["青蛙",[445.44,50.69,678.91,50.69,678.91,196.61,445.44,196.61],true,"8a8d1bcb2462e04"],["A frog grows and changes!",[686.59,82.94,990.72,64.51,1003.01,182.78,705.02,218.11],false,"2c65c5fdf37adac"],["青蛙会生长和变化！",[700.42,225.79,998.4,198.14,1006.08,245.76,705.02,284.16],true,"104049c628f0810"],["eggs",[451.58,225.79,546.82,225.79,546.82,273.41,451.58,273.41],false,"8ecddc6b85b1e89"],["卵",[473.09,273.41,532.99,273.41,532.99,314.88,473.09,314.88],true,"5ebd71ffc933574"],["eggs in water",[462.34,425.47,554.5,425.47,554.5,465.41,462.34,465.41],false,"a72194b79f67477"],["水中的卵",[431.62,465.41,585.22,465.41,585.22,508.42,431.62,508.42],true,"a0bd6c251b28d4b"],["tadpole",[809.47,313.34,958.46,313.34,958.46,370.18,809.47,370.18],false,"d88876ae0a2a32a"],["蝌蚪",[829.44,370.18,927.74,370.18,927.74,408.58,829.44,408.58],true,"a3b61b20f9ea116"],["hatches from eggs",[809.47,477.7,950.78,477.7,950.78,542.21,809.47,542.21],false,"c3f264e787d211c"],["从卵中孵化",[798.72,542.21,975.36,542.21,975.36,585.22,798.72,585.22],true,"674a7dc0f6968bf"],["froglet",[811.01,617.47,946.18,617.47,946.18,669.7,811.01,669.7],false,"b4e13a164dcc2c9"],["幼蛙",[850.94,669.7,941.57,669.7,941.57,712.7,850.94,712.7],true,"e940b1ed1ec6dea"],["grows legs",[835.58,818.69,983.04,818.69,983.04,855.55,835.58,855.55],false,"2b4d5d6b24a74ed"],["长出腿",[806.4,855.55,906.24,855.55,906.24,892.42,806.4,892.42],true,"66d38c917de7baa"],["loses tail",[847.18,875.52,999.4,875.52,999.4,906.24,847.18,906.24],false,"fd9db335887c942"],["失去尾巴",[904.7,855.55,1016.83,855.55,1016.83,892.42,904.7,892.42],true,"49430e29be8eb38"],["adult frog",[38.4,319.49,224.26,290.3,231.94,339.46,50.69,364.03],false,"32a8901b8a2411b"],["成年青蛙",[72.19,364.03,216.58,340.99,222.72,379.39,75.26,400.9],true,"d49b7d11642c1f4"],["grows into a frog",[36.86,585.22,259.58,585.22,259.58,628.22,36.86,628.22],false,"b58930350cead7a"],["长成青蛙",[55.3,628.22,210.43,628.22,210.43,672.77,55.3,672.77],true,"bad40961cc374a9"],["eyes",[304.13,499.2,400.9,499.2,400.9,546.82,304.13,546.82],false,"7d81d61e5c4e269"],["眼睛",[310.27,546.82,400.9,546.82,400.9,588.29,310.27,588.29],true,"089949eeaab60db"],["mouth",[652.8,594.43,760.32,571.39,768.0,617.47,665.09,634.37],false,"e8cb811a6dde25c"],["嘴巴",[681.98,631.3,768.0,617.47,771.07,662.02,685.06,672.77],true,"15b7692d794c42e"],["legs",[112.13,778.75,199.68,778.75,199.68,830.98,112.13,830.98],false,"f9ca64c61dffb0c"],["腿",[129.02,830.98,187.39,830.98,187.39,873.98,129.02,873.98],true,"b0bd2ac5452a070"],["webbed feet",[718.85,892.42,918.53,892.42,918.53,938.5,718.85,938.5],false,"d7216e0fb6e2384"],["蹼足",[749.57,938.5,844.8,938.5,844.8,987.65,749.57,987.65],true,"5660c8e22995dfd"],["live",[296.45,1118.21,393.22,1118.21,393.22,1171.97,296.45,1171.97],false,"504425916a04049"],["ponds",[394.75,1118.21,508.42,1118.21,508.42,1171.97,394.75,1171.97],false,"aac8d3a9f3c98df"],["wet places",[534.53,1118.21,734.21,1118.21,734.21,1171.97,534.53,1171.97],false,"77df094351764a3"],["生活",[305.66,1171.97,400.9,1171.97,400.9,1213.44,305.66,1213.44],true,"0798ed471ccfac0"],["池塘 / 潮湿的地方",[402.43,1171.97,674.3,1171.97,674.3,1213.44,402.43,1213.44],true,"67bdd982c63b200"],["eat",[293.38,1213.44,384.0,1213.44,384.0,1254.91,293.38,1254.91],false,"b21c5a16ba84cbf"],["insects",[385.54,1213.44,514.56,1213.44,514.56,1254.91,385.54,1254.91],false,"ad8875274442668"],["食物",[302.59,1254.91,396.29,1254.91,396.29,1299.46,302.59,1299.46],true,"582d2bcc6e7ff0a"],["昆虫",[397.82,1254.91,482.3,1254.91,482.3,1299.46,397.82,1299.46],true,"a2aaadd7ff7ef1b"],["can jump and swim",[327.17,1299.46,654.34,1299.46,654.34,1344.0,327.17,1344.0],false,"ad98ce970b3bd2d"],["会跳和游泳",[354.82,1344.0,551.42,1344.0,551.42,1385.47,354.82,1385.47],true,"aedb239e1431805"],["Frogs are amphibians!",[328.7,1391.62,721.92,1391.62,721.92,1445.38,328.7,1445.38],false,"4a9c5ec2eb9d0fd"],["青蛙是两栖动物！",[370.18,1445.38,671.23,1445.38,671.23,1496.06,370.18,1496.06],true,"be9ccf85e07cf81"]],null,[[119.808,9.216000000000001,583.6800000000001,9.216000000000001,583.6800000000001,242.68800000000002,119.808,242.68800000000002],[678.05,56.83,1011.7,56.83,1011.7,215.04,678.05,215.04],[441.27,231.94,570.43,231.94,570.43,290.3,441.27,290.3],[425.9,423.94,590.41,423.94,590.41,500.74,425.9,500.74],[810.28,317.95,982.49,317.95,982.49,385.54,810.28,385.54],[807.21,493.06,980.95,493.06,980.95,572.93,807.21,572.93],[811.82,628.22,962.5,628.22,962.5,695.81,811.82,695.81],[834.88,832.51,1000.94,832.51,1000.94,875.52,834.88,875.52],[847.18,875.52,999.4,875.52,999.4,906.24,847.18,906.24],[23.06,340.99,226.02,304.13,238.32,373.25,136.84,385.54,23.06,385.54],[30.75,594.43,224.48,594.43,224.48,683.52,30.75,683.52],[304.43,529.92,405.91,523.78,405.91,574.46,342.87,579.07,342.87,571.39,304.43,571.39],[656.53,617.47,771.84,582.14,784.14,635.9,711.88,649.73,671.9,658.94],[98.4,795.65,201.42,795.65,201.42,854.02,98.4,854.02],[721.92,912.384,852.48,912.384,852.48,999.936,721.92,999.936],[287.52,1155.07,399.76,1155.07,399.76,1218.05,287.52,1218.05],[407.45,1158.14,530.45,1158.14,530.45,1218.05,407.45,1218.05],[544.29,1158.14,754.93,1158.14,754.93,1218.05,544.29,1218.05],[282.91,1248.77,395.15,1248.77,395.15,1300.99,282.91,1300.99],[396.68,1248.77,524.3,1248.77,524.3,1300.99,396.68,1300.99],[321.35,1336.32,713.42,1336.32,713.42,1396.22,321.35,1396.22],[321.35,1428.48,734.94,1428.48,734.94,1491.46,321.35,1491.46]]]];
+function createLifecycleReader(){
+const readerEl=document.querySelector('#reader');
+const pages=[["青蛙","lifecycle生命周期主题双语版/01-animal-growth/01-frog.webp","lifecycle生命周期主题英文原版/01-animal-growth/01-frog.webp","Frog",0],["小鸡","lifecycle生命周期主题双语版/01-animal-growth/02-chicken.webp","lifecycle生命周期主题英文原版/01-animal-growth/02-chicken.webp","Chicken",0],["鸭子","lifecycle生命周期主题双语版/01-animal-growth/03-duck.webp","lifecycle生命周期主题英文原版/01-animal-growth/03-duck.webp","Duck",0],["海龟","lifecycle生命周期主题双语版/01-animal-growth/04-sea-turtle.webp","lifecycle生命周期主题英文原版/01-animal-growth/04-sea-turtle.webp","Sea Turtle",0],["鲑鱼","lifecycle生命周期主题双语版/01-animal-growth/05-salmon.webp","lifecycle生命周期主题英文原版/01-animal-growth/05-salmon.webp","Salmon",0],["企鹅","lifecycle生命周期主题双语版/01-animal-growth/06-penguin.webp","lifecycle生命周期主题英文原版/01-animal-growth/06-penguin.webp","Penguin",0],["袋鼠","lifecycle生命周期主题双语版/01-animal-growth/07-kangaroo.webp","lifecycle生命周期主题英文原版/01-animal-growth/07-kangaroo.webp","Kangaroo",0],["大象","lifecycle生命周期主题双语版/01-animal-growth/08-elephant.webp","lifecycle生命周期主题英文原版/01-animal-growth/08-elephant.webp","Elephant",0],["狗","lifecycle生命周期主题双语版/01-animal-growth/09-dog.webp","lifecycle生命周期主题英文原版/01-animal-growth/09-dog.webp","Dog",0],["猫","lifecycle生命周期主题双语版/01-animal-growth/10-cat.webp","lifecycle生命周期主题英文原版/01-animal-growth/10-cat.webp","Cat",0],["向日葵","lifecycle生命周期主题双语版/02-plant-growth/01-sunflower.webp","lifecycle生命周期主题英文原版/02-plant-growth/01-sunflower.webp","Sunflower",1],["豆类植物","lifecycle生命周期主题双语版/02-plant-growth/02-bean.webp","lifecycle生命周期主题英文原版/02-plant-growth/02-bean.webp","Bean",1],["苹果树","lifecycle生命周期主题双语版/02-plant-growth/03-apple.webp","lifecycle生命周期主题英文原版/02-plant-growth/03-apple.webp","Apple",1],["草莓","lifecycle生命周期主题双语版/02-plant-growth/04-strawberry.webp","lifecycle生命周期主题英文原版/02-plant-growth/04-strawberry.webp","Strawberry",1],["南瓜","lifecycle生命周期主题双语版/02-plant-growth/05-pumpkin.webp","lifecycle生命周期主题英文原版/02-plant-growth/05-pumpkin.webp","Pumpkin",1],["番茄","lifecycle生命周期主题双语版/02-plant-growth/06-tomato.webp","lifecycle生命周期主题英文原版/02-plant-growth/06-tomato.webp","Tomato",1],["玉米","lifecycle生命周期主题双语版/02-plant-growth/07-corn.webp","lifecycle生命周期主题英文原版/02-plant-growth/07-corn.webp","Corn",1],["胡萝卜","lifecycle生命周期主题双语版/02-plant-growth/08-carrot.webp","lifecycle生命周期主题英文原版/02-plant-growth/08-carrot.webp","Carrot",1],["橡树","lifecycle生命周期主题双语版/02-plant-growth/09-oak.webp","lifecycle生命周期主题英文原版/02-plant-growth/09-oak.webp","Oak",1],["仙人掌","lifecycle生命周期主题双语版/02-plant-growth/10-cactus.webp","lifecycle生命周期主题英文原版/02-plant-growth/10-cactus.webp","Cactus",1],["蝴蝶","lifecycle生命周期主题双语版/03-insect-life-cycles/01-butterfly.webp","lifecycle生命周期主题英文原版/03-insect-life-cycles/01-butterfly.webp","Butterfly",2],["瓢虫","lifecycle生命周期主题双语版/03-insect-life-cycles/02-ladybug.webp","lifecycle生命周期主题英文原版/03-insect-life-cycles/02-ladybug.webp","Ladybug",2],["蜜蜂","lifecycle生命周期主题双语版/03-insect-life-cycles/03-honeybee.webp","lifecycle生命周期主题英文原版/03-insect-life-cycles/03-honeybee.webp","Honeybee",2],["蚂蚁","lifecycle生命周期主题双语版/03-insect-life-cycles/04-ant.webp","lifecycle生命周期主题英文原版/03-insect-life-cycles/04-ant.webp","Ant",2],["蜻蜓","lifecycle生命周期主题双语版/03-insect-life-cycles/05-dragonfly.webp","lifecycle生命周期主题英文原版/03-insect-life-cycles/05-dragonfly.webp","Dragonfly",2],["蚊子","lifecycle生命周期主题双语版/03-insect-life-cycles/06-mosquito.webp","lifecycle生命周期主题英文原版/03-insect-life-cycles/06-mosquito.webp","Mosquito",2],["蚱蜢","lifecycle生命周期主题双语版/03-insect-life-cycles/07-grasshopper.webp","lifecycle生命周期主题英文原版/03-insect-life-cycles/07-grasshopper.webp","Grasshopper",2],["甲虫","lifecycle生命周期主题双语版/03-insect-life-cycles/08-beetle.webp","lifecycle生命周期主题英文原版/03-insect-life-cycles/08-beetle.webp","Beetle",2],["飞蛾","lifecycle生命周期主题双语版/03-insect-life-cycles/09-moth.webp","lifecycle生命周期主题英文原版/03-insect-life-cycles/09-moth.webp","Moth",2],["萤火虫","lifecycle生命周期主题双语版/03-insect-life-cycles/10-firefly.webp","lifecycle生命周期主题英文原版/03-insect-life-cycles/10-firefly.webp","Firefly",2],["水循环","lifecycle生命周期主题双语版/04-nature-cycles/01-water-cycle.webp","lifecycle生命周期主题英文原版/04-nature-cycles/01-water-cycle.webp","Water Cycle",3],["四季","lifecycle生命周期主题双语版/04-nature-cycles/02-four-seasons.webp","lifecycle生命周期主题英文原版/04-nature-cycles/02-four-seasons.webp","Four Seasons",3],["白天与黑夜","lifecycle生命周期主题双语版/04-nature-cycles/03-day-night.webp","lifecycle生命周期主题英文原版/04-nature-cycles/03-day-night.webp","Day Night",3],["月相","lifecycle生命周期主题双语版/04-nature-cycles/04-moon-phases.webp","lifecycle生命周期主题英文原版/04-nature-cycles/04-moon-phases.webp","Moon Phases",3],["彩虹","lifecycle生命周期主题双语版/04-nature-cycles/05-rainbow.webp","lifecycle生命周期主题英文原版/04-nature-cycles/05-rainbow.webp","Rainbow",3],["云","lifecycle生命周期主题双语版/04-nature-cycles/06-cloud.webp","lifecycle生命周期主题英文原版/04-nature-cycles/06-cloud.webp","Cloud",3],["雪花","lifecycle生命周期主题双语版/04-nature-cycles/07-snowflake.webp","lifecycle生命周期主题英文原版/04-nature-cycles/07-snowflake.webp","Snowflake",3],["河流旅程","lifecycle生命周期主题双语版/04-nature-cycles/08-river.webp","lifecycle生命周期主题英文原版/04-nature-cycles/08-river.webp","River",3],["岩石循环","lifecycle生命周期主题双语版/04-nature-cycles/09-rock-cycle.webp","lifecycle生命周期主题英文原版/04-nature-cycles/09-rock-cycle.webp","Rock Cycle",3],["土壤形成","lifecycle生命周期主题双语版/04-nature-cycles/10-soil.webp","lifecycle生命周期主题英文原版/04-nature-cycles/10-soil.webp","Soil",3],["面包","lifecycle生命周期主题双语版/05-food-origins/01-bread.webp","lifecycle生命周期主题英文原版/05-food-origins/01-bread.webp","Bread",4],["奶酪","lifecycle生命周期主题双语版/05-food-origins/02-cheese.webp","lifecycle生命周期主题英文原版/05-food-origins/02-cheese.webp","Cheese",4],["巧克力","lifecycle生命周期主题双语版/05-food-origins/03-chocolate.webp","lifecycle生命周期主题英文原版/05-food-origins/03-chocolate.webp","Chocolate",4],["米饭","lifecycle生命周期主题双语版/05-food-origins/04-rice.webp","lifecycle生命周期主题英文原版/05-food-origins/04-rice.webp","Rice",4],["爆米花","lifecycle生命周期主题双语版/05-food-origins/05-popcorn.webp","lifecycle生命周期主题英文原版/05-food-origins/05-popcorn.webp","Popcorn",4],["苹果汁","lifecycle生命周期主题双语版/05-food-origins/06-apple-juice.webp","lifecycle生命周期主题英文原版/05-food-origins/06-apple-juice.webp","Apple Juice",4],["番茄酱","lifecycle生命周期主题双语版/05-food-origins/07-tomato-sauce.webp","lifecycle生命周期主题英文原版/05-food-origins/07-tomato-sauce.webp","Tomato Sauce",4],["蜂蜜","lifecycle生命周期主题双语版/05-food-origins/08-honey.webp","lifecycle生命周期主题英文原版/05-food-origins/08-honey.webp","Honey",4],["酸奶","lifecycle生命周期主题双语版/05-food-origins/09-yogurt.webp","lifecycle生命周期主题英文原版/05-food-origins/09-yogurt.webp","Yogurt",4],["田园沙拉","lifecycle生命周期主题双语版/05-food-origins/10-salad.webp","lifecycle生命周期主题英文原版/05-food-origins/10-salad.webp","Salad",4],["牙齿","lifecycle生命周期主题双语版/06-body-processes/01-teeth.webp","lifecycle生命周期主题英文原版/06-body-processes/01-teeth.webp","Teeth",5],["消化","lifecycle生命周期主题双语版/06-body-processes/02-digestion.webp","lifecycle生命周期主题英文原版/06-body-processes/02-digestion.webp","Digestion",5],["呼吸","lifecycle生命周期主题双语版/06-body-processes/03-breathing.webp","lifecycle生命周期主题英文原版/06-body-processes/03-breathing.webp","Breathing",5],["心跳","lifecycle生命周期主题双语版/06-body-processes/04-heartbeat.webp","lifecycle生命周期主题英文原版/06-body-processes/04-heartbeat.webp","Heartbeat",5],["成长的骨骼","lifecycle生命周期主题双语版/06-body-processes/05-bones.webp","lifecycle生命周期主题英文原版/06-body-processes/05-bones.webp","Bones",5],["头发与指甲","lifecycle生命周期主题双语版/06-body-processes/06-hair-nails.webp","lifecycle生命周期主题英文原版/06-body-processes/06-hair-nails.webp","Hair Nails",5],["小伤口愈合","lifecycle生命周期主题双语版/06-body-processes/07-healing.webp","lifecycle生命周期主题英文原版/06-body-processes/07-healing.webp","Healing",5],["五种感官","lifecycle生命周期主题双语版/06-body-processes/08-five-senses.webp","lifecycle生命周期主题英文原版/06-body-processes/08-five-senses.webp","Five Senses",5],["睡眠周期","lifecycle生命周期主题双语版/06-body-processes/09-sleep.webp","lifecycle生命周期主题英文原版/06-body-processes/09-sleep.webp","Sleep",5],["病菌与免疫力","lifecycle生命周期主题双语版/06-body-processes/10-germs.webp","lifecycle生命周期主题英文原版/06-body-processes/10-germs.webp","Germs",5],["刷牙","lifecycle生命周期主题双语版/07-healthy-habits/01-brush-teeth.webp","lifecycle生命周期主题英文原版/07-healthy-habits/01-brush-teeth.webp","Brush Teeth",6],["洗手","lifecycle生命周期主题双语版/07-healthy-habits/02-wash-hands.webp","lifecycle生命周期主题英文原版/07-healthy-habits/02-wash-hands.webp","Wash Hands",6],["洗澡","lifecycle生命周期主题双语版/07-healthy-habits/03-bath-time.webp","lifecycle生命周期主题英文原版/07-healthy-habits/03-bath-time.webp","Bath Time",6],["健康餐盘","lifecycle生命周期主题双语版/07-healthy-habits/04-healthy-plate.webp","lifecycle生命周期主题英文原版/07-healthy-habits/04-healthy-plate.webp","Healthy Plate",6],["喝水","lifecycle生命周期主题双语版/07-healthy-habits/05-drink-water.webp","lifecycle生命周期主题英文原版/07-healthy-habits/05-drink-water.webp","Drink Water",6],["动起来","lifecycle生命周期主题双语版/07-healthy-habits/06-exercise.webp","lifecycle生命周期主题英文原版/07-healthy-habits/06-exercise.webp","Exercise",6],["睡前习惯","lifecycle生命周期主题双语版/07-healthy-habits/07-bedtime.webp","lifecycle生命周期主题英文原版/07-healthy-habits/07-bedtime.webp","Bedtime",6],["咳嗽要遮挡","lifecycle生命周期主题双语版/07-healthy-habits/08-cover-cough.webp","lifecycle生命周期主题英文原版/07-healthy-habits/08-cover-cough.webp","Cover Cough",6],["防晒安全","lifecycle生命周期主题双语版/07-healthy-habits/09-sun-safety.webp","lifecycle生命周期主题英文原版/07-healthy-habits/09-sun-safety.webp","Sun Safety",6],["整理","lifecycle生命周期主题双语版/07-healthy-habits/10-tidy-up.webp","lifecycle生命周期主题英文原版/07-healthy-habits/10-tidy-up.webp","Tidy Up",6],["纸","lifecycle生命周期主题双语版/08-how-things-are-made/01-paper.webp","lifecycle生命周期主题英文原版/08-how-things-are-made/01-paper.webp","Paper",7],["书","lifecycle生命周期主题双语版/08-how-things-are-made/02-book.webp","lifecycle生命周期主题英文原版/08-how-things-are-made/02-book.webp","Book",7],["铅笔","lifecycle生命周期主题双语版/08-how-things-are-made/03-pencil.webp","lifecycle生命周期主题英文原版/08-how-things-are-made/03-pencil.webp","Pencil",7],["蜡笔","lifecycle生命周期主题双语版/08-how-things-are-made/04-crayon.webp","lifecycle生命周期主题英文原版/08-how-things-are-made/04-crayon.webp","Crayon",7],["玻璃瓶","lifecycle生命周期主题双语版/08-how-things-are-made/05-glass-bottle.webp","lifecycle生命周期主题英文原版/08-how-things-are-made/05-glass-bottle.webp","Glass Bottle",7],["棉质T恤","lifecycle生命周期主题双语版/08-how-things-are-made/06-cotton-shirt.webp","lifecycle生命周期主题英文原版/08-how-things-are-made/06-cotton-shirt.webp","Cotton Shirt",7],["羊毛毛衣","lifecycle生命周期主题双语版/08-how-things-are-made/07-wool-sweater.webp","lifecycle生命周期主题英文原版/08-how-things-are-made/07-wool-sweater.webp","Wool Sweater",7],["陶罐","lifecycle生命周期主题双语版/08-how-things-are-made/08-clay-pot.webp","lifecycle生命周期主题英文原版/08-how-things-are-made/08-clay-pot.webp","Clay Pot",7],["木椅","lifecycle生命周期主题双语版/08-how-things-are-made/09-wooden-chair.webp","lifecycle生命周期主题英文原版/08-how-things-are-made/09-wooden-chair.webp","Wooden Chair",7],["肥皂","lifecycle生命周期主题双语版/08-how-things-are-made/10-soap.webp","lifecycle生命周期主题英文原版/08-how-things-are-made/10-soap.webp","Soap",7],["自行车","lifecycle生命周期主题双语版/09-transportation/01-bicycle.webp","lifecycle生命周期主题英文原版/09-transportation/01-bicycle.webp","Bicycle",8],["汽车","lifecycle生命周期主题双语版/09-transportation/02-car.webp","lifecycle生命周期主题英文原版/09-transportation/02-car.webp","Car",8],["火车","lifecycle生命周期主题双语版/09-transportation/03-train.webp","lifecycle生命周期主题英文原版/09-transportation/03-train.webp","Train",8],["飞机","lifecycle生命周期主题双语版/09-transportation/04-airplane.webp","lifecycle生命周期主题英文原版/09-transportation/04-airplane.webp","Airplane",8],["帆船","lifecycle生命周期主题双语版/09-transportation/05-sailboat.webp","lifecycle生命周期主题英文原版/09-transportation/05-sailboat.webp","Sailboat",8],["公交车","lifecycle生命周期主题双语版/09-transportation/06-bus.webp","lifecycle生命周期主题英文原版/09-transportation/06-bus.webp","Bus",8],["消防车","lifecycle生命周期主题双语版/09-transportation/07-fire-truck.webp","lifecycle生命周期主题英文原版/09-transportation/07-fire-truck.webp","Fire Truck",8],["挖掘机","lifecycle生命周期主题双语版/09-transportation/08-excavator.webp","lifecycle生命周期主题英文原版/09-transportation/08-excavator.webp","Excavator",8],["火箭","lifecycle生命周期主题双语版/09-transportation/09-rocket.webp","lifecycle生命周期主题英文原版/09-transportation/09-rocket.webp","Rocket",8],["热气球","lifecycle生命周期主题双语版/09-transportation/10-hot-air-balloon.webp","lifecycle生命周期主题英文原版/09-transportation/10-hot-air-balloon.webp","Hot Air Balloon",8],["农民","lifecycle生命周期主题双语版/10-jobs/01-farmer.webp","lifecycle生命周期主题英文原版/10-jobs/01-farmer.webp","Farmer",9],["面包师","lifecycle生命周期主题双语版/10-jobs/02-baker.webp","lifecycle生命周期主题英文原版/10-jobs/02-baker.webp","Baker",9],["消防员","lifecycle生命周期主题双语版/10-jobs/03-firefighter.webp","lifecycle生命周期主题英文原版/10-jobs/03-firefighter.webp","Firefighter",9],["医生","lifecycle生命周期主题双语版/10-jobs/04-doctor.webp","lifecycle生命周期主题英文原版/10-jobs/04-doctor.webp","Doctor",9],["牙医","lifecycle生命周期主题双语版/10-jobs/05-dentist.webp","lifecycle生命周期主题英文原版/10-jobs/05-dentist.webp","Dentist",9],["兽医","lifecycle生命周期主题双语版/10-jobs/06-veterinarian.webp","lifecycle生命周期主题英文原版/10-jobs/06-veterinarian.webp","Veterinarian",9],["教师","lifecycle生命周期主题双语版/10-jobs/07-teacher.webp","lifecycle生命周期主题英文原版/10-jobs/07-teacher.webp","Teacher",9],["建筑工人","lifecycle生命周期主题双语版/10-jobs/08-builder.webp","lifecycle生命周期主题英文原版/10-jobs/08-builder.webp","Builder",9],["邮递员","lifecycle生命周期主题双语版/10-jobs/09-mail-carrier.webp","lifecycle生命周期主题英文原版/10-jobs/09-mail-carrier.webp","Mail Carrier",9],["科学家","lifecycle生命周期主题双语版/10-jobs/10-scientist.webp","lifecycle生命周期主题英文原版/10-jobs/10-scientist.webp","Scientist",9],["池塘","lifecycle生命周期主题双语版/11-ecosystem/01-pond.webp","lifecycle生命周期主题英文原版/11-ecosystem/01-pond.webp","Pond",10],["森林","lifecycle生命周期主题双语版/11-ecosystem/02-forest.webp","lifecycle生命周期主题英文原版/11-ecosystem/02-forest.webp","Forest",10],["海洋","lifecycle生命周期主题双语版/11-ecosystem/03-ocean.webp","lifecycle生命周期主题英文原版/11-ecosystem/03-ocean.webp","Ocean",10],["沙漠","lifecycle生命周期主题双语版/11-ecosystem/04-desert.webp","lifecycle生命周期主题英文原版/11-ecosystem/04-desert.webp","Desert",10],["雨林","lifecycle生命周期主题双语版/11-ecosystem/05-rainforest.webp","lifecycle生命周期主题英文原版/11-ecosystem/05-rainforest.webp","Rainforest",10],["北极","lifecycle生命周期主题双语版/11-ecosystem/06-arctic.webp","lifecycle生命周期主题英文原版/11-ecosystem/06-arctic.webp","Arctic",10],["珊瑚礁","lifecycle生命周期主题双语版/11-ecosystem/07-coral-reef.webp","lifecycle生命周期主题英文原版/11-ecosystem/07-coral-reef.webp","Coral Reef",10],["草原","lifecycle生命周期主题双语版/11-ecosystem/08-grassland.webp","lifecycle生命周期主题英文原版/11-ecosystem/08-grassland.webp","Grassland",10],["湿地","lifecycle生命周期主题双语版/11-ecosystem/09-wetland.webp","lifecycle生命周期主题英文原版/11-ecosystem/09-wetland.webp","Wetland",10],["花园","lifecycle生命周期主题双语版/11-ecosystem/10-garden.webp","lifecycle生命周期主题英文原版/11-ecosystem/10-garden.webp","Garden",10],["穿好衣服","lifecycle生命周期主题双语版/12-daily-skills/01-get-dressed.webp","lifecycle生命周期主题英文原版/12-daily-skills/01-get-dressed.webp","Get Dressed",11],["整理床铺","lifecycle生命周期主题双语版/12-daily-skills/02-make-the-bed.webp","lifecycle生命周期主题英文原版/12-daily-skills/02-make-the-bed.webp","Make The Bed",11],["整理书包","lifecycle生命周期主题双语版/12-daily-skills/03-pack-a-school-bag.webp","lifecycle生命周期主题英文原版/12-daily-skills/03-pack-a-school-bag.webp","Pack A School Bag",11],["种下一颗种子","lifecycle生命周期主题双语版/12-daily-skills/04-plant-a-seed.webp","lifecycle生命周期主题英文原版/12-daily-skills/04-plant-a-seed.webp","Plant A Seed",11],["回收利用","lifecycle生命周期主题双语版/12-daily-skills/05-recycle.webp","lifecycle生命周期主题英文原版/12-daily-skills/05-recycle.webp","Recycle",11],["安全过马路","lifecycle生命周期主题双语版/12-daily-skills/06-cross-the-street.webp","lifecycle生命周期主题英文原版/12-daily-skills/06-cross-the-street.webp","Cross The Street",11],["做三明治","lifecycle生命周期主题双语版/12-daily-skills/07-make-a-sandwich.webp","lifecycle生命周期主题英文原版/12-daily-skills/07-make-a-sandwich.webp","Make A Sandwich",11],["摆餐具","lifecycle生命周期主题双语版/12-daily-skills/08-set-the-table.webp","lifecycle生命周期主题英文原版/12-daily-skills/08-set-the-table.webp","Set The Table",11],["照顾宠物","lifecycle生命周期主题双语版/12-daily-skills/09-care-for-a-pet.webp","lifecycle生命周期主题英文原版/12-daily-skills/09-care-for-a-pet.webp","Care For A Pet",11],["早晨日常","lifecycle生命周期主题双语版/12-daily-skills/10-morning-routine.webp","lifecycle生命周期主题英文原版/12-daily-skills/10-morning-routine.webp","Morning Routine",11],["小丑鱼","lifecycle生命周期主题双语版/13-marine animals/clownfish.webp","lifecycle生命周期主题英文原版/13-marine animals/clownfish.webp","Clownfish",12],["螃蟹","lifecycle生命周期主题双语版/13-marine animals/crab.webp","lifecycle生命周期主题英文原版/13-marine animals/crab.webp","Crab",12],["海豚","lifecycle生命周期主题双语版/13-marine animals/dolphin.webp","lifecycle生命周期主题英文原版/13-marine animals/dolphin.webp","Dolphin",12],["水母","lifecycle生命周期主题双语版/13-marine animals/jelly fish.webp","lifecycle生命周期主题英文原版/13-marine animals/jelly fish.webp","Jellyfish",12],["章鱼","lifecycle生命周期主题双语版/13-marine animals/octopus.webp","lifecycle生命周期主题英文原版/13-marine animals/octopus.webp","Octopus",12],["海龟","lifecycle生命周期主题双语版/13-marine animals/sea turtle.webp","lifecycle生命周期主题英文原版/13-marine animals/sea turtle.webp","Sea Turtle",12],["海马","lifecycle生命周期主题双语版/13-marine animals/seahorse.webp","lifecycle生命周期主题英文原版/13-marine animals/seahorse.webp","Seahorse",12],["鲨鱼","lifecycle生命周期主题双语版/13-marine animals/shark.webp","lifecycle生命周期主题英文原版/13-marine animals/shark.webp","Shark",12],["海星","lifecycle生命周期主题双语版/13-marine animals/starfish.webp","lifecycle生命周期主题英文原版/13-marine animals/starfish.webp","Starfish",12],["鲸鱼","lifecycle生命周期主题双语版/13-marine animals/whale.webp","lifecycle生命周期主题英文原版/13-marine animals/whale.webp","Whale",12],["红毛丹","lifecycle生命周期主题双语版/14-fruit/2026-10-04 091704.webp","lifecycle生命周期主题英文原版/14-fruit/2026-10-04 091704.webp","Rambutan",13],["山竹","lifecycle生命周期主题双语版/14-fruit/2026-10-04 091704_20261004_091743.webp","lifecycle生命周期主题英文原版/14-fruit/2026-10-04 091704_20261004_091743.webp","Mangosteen",13],["百香果","lifecycle生命周期主题双语版/14-fruit/2026-10-04 091704_20261004_091744.webp","lifecycle生命周期主题英文原版/14-fruit/2026-10-04 091704_20261004_091744.webp","Passion Fruit",13],["杨桃","lifecycle生命周期主题双语版/14-fruit/2026-10-04 091704_20261004_091745.webp","lifecycle生命周期主题英文原版/14-fruit/2026-10-04 091704_20261004_091745.webp","Starfruit",13],["番荔枝","lifecycle生命周期主题双语版/14-fruit/2026-10-04 091705.webp","lifecycle生命周期主题英文原版/14-fruit/2026-10-04 091705.webp","Cherimoya",13],["龙眼","lifecycle生命周期主题双语版/14-fruit/2026-10-04 091705_20261004_091743.webp","lifecycle生命周期主题英文原版/14-fruit/2026-10-04 091705_20261004_091743.webp","Longan",13],["牛油果","lifecycle生命周期主题双语版/14-fruit/2026-10-04 091705_20261004_091744.webp","lifecycle生命周期主题英文原版/14-fruit/2026-10-04 091705_20261004_091744.webp","Avocado",13],["菠萝蜜","lifecycle生命周期主题双语版/14-fruit/2026-10-04 091705_20261004_091745.webp","lifecycle生命周期主题英文原版/14-fruit/2026-10-04 091705_20261004_091745.webp","Jackfruit",13],["榴莲","lifecycle生命周期主题双语版/14-fruit/2026-10-04 091705_20261004_091746.webp","lifecycle生命周期主题英文原版/14-fruit/2026-10-04 091705_20261004_091746.webp","Durian",13],["火参果","lifecycle生命周期主题双语版/14-fruit/2026-10-04 091705_20261004_091747.webp","lifecycle生命周期主题英文原版/14-fruit/2026-10-04 091705_20261004_091747.webp","Kiwano",13],["草莓","lifecycle生命周期主题双语版/14-fruit/IMG_6365.webp","lifecycle生命周期主题英文原版/14-fruit/IMG_6365.webp","Strawberry",13]];
+const get=q=>readerEl.querySelector(q), map=get('svg'),out=get('output'),enable=get('#enable'),slow=get('#slow'),listen=get('#listen');
+const audio=new Audio();
+let rate=1,serial=0,timer,retry;
+const english=get('#english'),both=get('#both');
+let englishOnly=false;
+enable.onclick=()=>retry?.();
+function setMode(only){
+ if(englishOnly===only)return;
+ if(pageCurl._finish)pageCurl._finish();
+ englishOnly=only;
+ clearTimeout(timer);
+ english.setAttribute('aria-pressed',only);
+ both.setAttribute('aria-pressed',!only);
+
+ render();
+}
+english.onclick=()=>setMode(true);
+both.onclick=()=>setMode(false);
+slow.onclick=()=>{
+ rate=rate===1?0.8:1;
+ slow.setAttribute('aria-pressed',rate!==1);
+ audio.playbackRate=rate;
+};
+/* 熏听：依次朗读本页跟读文案 + 互动提问（双语模式下英文念完念中文）
+   优先播放「熏听音频/」里预生成的整句音频（跟读=与左侧点读同音色，问答=温柔女声），缺失时退回浏览器朗读 */
+let listenOn=false,listenSeq=0,ttsVoices=[],listenPlayer=null;
+function loadVoices(){try{ttsVoices=speechSynthesis.getVoices()||[]}catch{}}
+loadVoices();
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=loadVoices;
+function pickVoice(lang){
+ const ls=lang.toLowerCase();
+ return ttsVoices.find(v=>v.lang.replace('_','-').toLowerCase().startsWith(ls))||
+        ttsVoices.find(v=>v.lang.toLowerCase().startsWith(ls.slice(0,2)))||null;
+}
+function listenBase(){
+ const p=pages[current]&&pages[current][1];
+ return p?'熏听音频/'+p.split('/').slice(1).join('/').replace(/\.webp$/i,'')+'/':'';
+}
+function listenList(){
+ const d=window.qaData&&window.qaData[current];
+ if(!d)return[];
+ const base=listenBase();
+ const out=[];
+ const add=(txt,lang,file)=>out.push({txt,lang,file:base+file});
+ d.s.forEach(([en,zh],i)=>{
+  const no=String(i+1).padStart(2,'0');
+  if(englishOnly){if(en)add(en,'en','s'+no+'_en.mp3');}
+  else{if(zh)add(zh,'zh','s'+no+'_zh.mp3');}
+ });
+ d.q.forEach(([qe,qz,ae,az],i)=>{
+  const no='q'+(i+1);
+  if(englishOnly){
+   if(qe)add(qe,'en',no+'_qen.mp3');
+   if(ae)add(ae,'en',no+'_aen.mp3');
+  }else{
+   if(qz)add(qz,'zh',no+'_qzh.mp3');
+   if(az)add(az,'zh',no+'_azh.mp3');
+  }
+ });
+ return out;
+}
+function killPlayer(){
+ if(!listenPlayer)return;
+ listenPlayer.onended=null;listenPlayer.onerror=null;listenPlayer.onplaying=null;
+ listenPlayer.pause();listenPlayer.removeAttribute('src');listenPlayer.load();
+ listenPlayer=null;
+}
+function stopListen(){
+ listenSeq++;listenOn=false;listen.setAttribute('aria-pressed',false);
+ try{speechSynthesis.cancel()}catch{}
+ killPlayer();
+}
+function speakTTS(item,seq,next){
+ const u=new SpeechSynthesisUtterance(item.txt);
+ u.lang=item.lang==='en'?'en-US':'zh-CN';u.rate=rate;
+ const v=pickVoice(u.lang);if(v)u.voice=v;
+ let done=false;
+ const fin=()=>{if(done)return;done=true;if(seq===listenSeq)setTimeout(next,300)};
+ u.onend=fin;u.onerror=fin;
+ speechSynthesis.speak(u);
+}
+function sentenceItems(j){
+ const d=window.qaData&&window.qaData[current]; if(!d)return[];
+ const base=listenBase(), [en,zh]=d.s[j]||[], out=[], no=String(j+1).padStart(2,'0');
+ if(englishOnly){if(en)out.push({txt:en,lang:'en',file:base+'s'+no+'_en.mp3'});}
+ else{if(zh)out.push({txt:zh,lang:'zh',file:base+'s'+no+'_zh.mp3'});}
+ return out;
+}
+function qaItems(j){
+ const d=window.qaData&&window.qaData[current]; if(!d)return[];
+ const base=listenBase(), [qe,qz,ae,az]=d.q[j]||[], out=[], no='q'+(j+1);
+ if(englishOnly){
+  if(qe)out.push({txt:qe,lang:'en',file:base+no+'_qen.mp3'});
+  if(ae)out.push({txt:ae,lang:'en',file:base+no+'_aen.mp3'});
+ }else{
+  if(qz)out.push({txt:qz,lang:'zh',file:base+no+'_qzh.mp3'});
+  if(az)out.push({txt:az,lang:'zh',file:base+no+'_azh.mp3'});
+ }
+ return out;
+}
+function playList(list,onEnd){
+ const seq=++listenSeq;
+ audio.pause();clearTimeout(timer);enable.hidden=true;
+ killPlayer();
+ if(!list||!list.length){onEnd&&onEnd();return}
+ const pa=new Audio(); pa.playbackRate=rate; listenPlayer=pa;
+ let i=0;
+ const next=()=>{
+  if(seq!==listenSeq)return;
+  if(i>=list.length){onEnd&&onEnd();return}
+  const item=list[i++];
+  out.textContent=item.txt;
+  let started=false;
+  const fallback=()=>{ if(seq!==listenSeq||started)return; started=true; speakTTS(item,seq,next) };
+  pa.onended=()=>{ if(seq===listenSeq)setTimeout(next,320) };
+  pa.onerror=fallback;
+  pa.src=item.file;
+  pa.play().then(()=>{started=true}).catch(fallback);
+ };
+ next();
+}
+function tapPlay(list){
+ if(listenOn){listenOn=false;listen.setAttribute('aria-pressed',false)}
+ playList(list,()=>{killPlayer()});
+}
+function qaHotspots(i){
+ qaMap.replaceChildren();
+ const rects=(englishOnly?window.qaRectsEn:window.qaRects)&&(englishOnly?window.qaRectsEn:window.qaRects)[i];
+ const d=window.qaData&&window.qaData[i];
+ if(!rects||!d)return;
+ const W=1000,H=1414, put=(r,label,fn)=>{
+  const el=document.createElementNS(qaMap.namespaceURI,'rect');
+  el.setAttribute('x',r[0]*W); el.setAttribute('y',r[1]*H);
+  el.setAttribute('width',(r[2]-r[0])*W); el.setAttribute('height',(r[3]-r[1])*H);
+  el.setAttribute('aria-label',label);
+  el.onclick=fn;
+  qaMap.append(el);
+ };
+ rects.s.forEach((r,j)=>put(r,'跟读文案 '+(j+1),()=>tapPlay(sentenceItems(j))));
+ rects.q.forEach((r,j)=>put(r,'互动提问 '+(j+1),()=>tapPlay(qaItems(j))));
+}
+function startListen(){
+ const list=listenList();
+ if(!list.length){stopListen();out.textContent='本页暂无熏听内容';return}
+ playList(list,()=>{
+  listenOn=false;listen.setAttribute('aria-pressed',false);out.textContent='熏听结束';killPlayer();
+ });
+}
+listen.onclick=()=>{
+ if(listenOn){stopListen();out.textContent='';return}
+ listenOn=true;listen.setAttribute('aria-pressed',true);
+ startListen();
+};
+
+
+function speak(text,zh,clip){
+  clearTimeout(timer);
+  if(listenOn)stopListen();
+  if(zh && englishOnly)return;
+
+  const id=++serial;
+  audio.pause();
+  out.textContent=text;
+  audio.src='点读音频/'+clip+'.mp3';
+  audio.playbackRate=rate;
+  audio.play().then(()=>{if(id===serial)enable.hidden=true}).catch(err=>{
+   if(id!==serial)return;
+   retry=()=>speak(text,zh,clip);
+   enable.hidden=false;
+   out.textContent=err.name==='NotAllowedError'?'请先点一下文字或开启声音':'请点按重试';
+  });
+ }
+function hotspots(rows){
+rows.forEach(([text,points,zh,clip])=>{
+ const el=document.createElementNS(map.namespaceURI,'polygon');
+ for(const [k,v] of Object.entries({points:points.join(' '),lang:zh?'zh-CN':'en-US',role:'button',tabindex:0,'aria-label':text}))el.setAttribute(k,v);
+ const read=()=>speak(text,zh,clip);
+ el.onpointerenter=e=>{
+  if(e.pointerType!=='mouse')return;
+  clearTimeout(timer);
+  timer=setTimeout(()=>{if(audio.paused||out.textContent!==text)read()},85);
+ };
+ el.onpointerleave=()=>clearTimeout(timer);
+ el.onclick=read;
+ el.onkeydown=e=>{
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)read()}
+ };
+ map.append(el);
+});
+
+}
+const nav=get('nav'),search=get('aside input'),pic=get('article img'),qaPic=get('#qapic'),qaMap=get('#qasvg');
+let current=-1,revision=0;
+const categories='动物成长 植物生长 昆虫生命周期 自然循环 食物来源 身体变化 健康习惯 物品制作 交通工具 职业 生态系统 生活技能 海洋动物 水果'.split(' ');
+const groups=categories.map((title,k)=>{
+ const section=document.createElement('details');
+ const dir=pages.find(p=>p[4]===k)[2].split('/')[1];
+ const groupName=dir.slice(3).replaceAll('-',' ').replace(/\b\w/g,c=>c.toUpperCase());
+ section.innerHTML='<summary>'+dir.slice(0,2)+' '+title+'<small>'+groupName+'</small></summary>';
+ nav.append(section);
+ return section;
+});
+const buttons=pages.map(([name,path,original,en,k],i)=>{
+ const b=document.createElement('button');
+ b.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b><div>'+name+'<small>'+en+'</small></div>'+'<em>点读</em>';
+ b.onclick=()=>go(i);
+ groups[k].append(b);
+ return b;
+});
+function drawer(open){
+ document.body.classList.toggle('open',open);
+ get('#menu').setAttribute('aria-expanded',open);
+ if(open)buttons[current].scrollIntoView({block:'nearest'});
+}
+get('#menu').onclick=()=>drawer(true);
+get('#dismiss').onclick=get('#veil').onclick=()=>drawer(false);
+search.oninput=()=>{
+ const q=search.value.trim().toLowerCase();
+ buttons.forEach((b,i)=>{
+  const [name,path,original,en,k]=pages[i];
+  b.hidden=![name,en,categories[k],original.split('/')[1].slice(3).replaceAll('-',' '),String(i+1).padStart(2,'0')].join(' ').toLowerCase().includes(q);
+ });
+ groups.forEach((g,k)=>{
+  g.hidden=!buttons.some((b,i)=>pages[i][4]===k&&!b.hidden);
+  g.open=!g.hidden&&(!!q||k===pages[current][4]);
+ });
+ get('#empty').hidden=buttons.some(b=>!b.hidden);
+};
+function render(){
+ clearTimeout(timer);
+ serial++;
+ audio.pause();
+ retry=null;
+ enable.hidden=true;
+ map.replaceChildren();
+ const i=current;
+ const [name,path,enPath,en]=pages[i];
+ const rev=++revision;
+ get('header span').textContent=i===0?'🐸':i===22?'🐝':'';
+ document.title=get('h1').textContent=englishOnly?en:(i===0||i===22)?name+'的一生':name;
+ map.setAttribute('aria-label',englishOnly?en:name+'双语点读');
+ out.textContent='加载中…';
+ pic.alt=englishOnly?en:name;
+ pic.style.visibility='hidden';
+ let loaded=false;
+ function ready(){
+  if(rev!==revision||!loaded||!sheets[i])return;
+  const [rows,englishRows,points]=sheets[i];
+  out.textContent=englishOnly?'移到英文上听读，也可以点按':'鼠标移到文字上听读，也可以点按';
+  if(englishRows){
+   hotspots(englishOnly?englishRows:rows);
+  }else{
+   hotspots(englishOnly?rows.filter(r=>!r[2]).map(([t,p,z,c],j)=>[t,points[j],false,c]):rows.filter(r=>i!==0||r[0]!=='loses tail'));
+  }
+ }
+ pic.onload=()=>{
+  pic.style.visibility='visible';
+  loaded=true;
+  ready();
+ };
+ pic.onerror=()=>out.textContent='图片加载失败，请刷新重试';
+ pic.src='网页压缩图/'+(englishOnly?enPath:path);
+ qaPic.src='网页压缩图/'+path.replace('lifecycle生命周期主题双语版',englishOnly?'lifecycle生命周期主题跟读提问版英文':'lifecycle生命周期主题跟读提问版');
+ qaHotspots(i);
+ if(!sheets[i]){
+  const script=document.createElement('script');
+  script.src='点读数据/'+(i+1)+'.js';
+  script.onload=()=>{
+   script.remove();
+   if(rev!==revision)return;
+   if(!sheets[i]){
+    out.textContent='点读数据异常，请刷新重试';
+    return;
+   }
+   ready();
+  };
+  script.onerror=()=>{
+   script.remove();
+   if(rev===revision)out.textContent='点读加载失败，请刷新重试';
+  };
+  document.head.append(script);
+ }
+ if(listenOn)startListen();
+}
+// 书本翻页：真实纸张折卷（Canvas 2D 物理镜像折叠，背面实时展示下一页内容，与底层 DOM 无缝衔接）
+function pageCurl(oldL, oldR, dir){
+ const art=readerEl.querySelector('article'), side=readerEl.querySelector('.side');
+ if(!art||!side||!oldL||!oldR)return null;
+ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches)return null;
+ const ar=art.getBoundingClientRect(), sr=side.getBoundingClientRect();
+ const LW=ar.width, RW=sr.width, H=ar.height, spreadW=LW+RW;
+ if(!LW||!RW||!H)return null;
+ const S=LW, R=parseFloat(getComputedStyle(art).borderTopLeftRadius)||20;
+ const PAD_X=36, PAD_Y=Math.round(H*0.09);
+ const dpr=Math.min(window.devicePixelRatio||1,2);
+ const cv=document.createElement('canvas');
+ cv.width=Math.round((spreadW+PAD_X*2)*dpr);
+ cv.height=Math.round((H+PAD_Y*2)*dpr);
+ cv.style.cssText='position:fixed;left:'+(ar.left-PAD_X)+'px;top:'+(ar.top-PAD_Y)+'px;width:'+(spreadW+PAD_X*2)+'px;height:'+(H+PAD_Y*2)+'px;pointer-events:none;z-index:30';
+ const ctx=cv.getContext('2d');
+ if(!ctx)return null;
+ document.body.append(cv);
+ function rr(c,x,y,w,h,tl,tr,br,bl){
+  c.beginPath();
+  c.moveTo(x+tl,y);c.lineTo(x+w-tr,y);
+  if(tr)c.quadraticCurveTo(x+w,y,x+w,y+tr);
+  c.lineTo(x+w,y+h-br);
+  if(br)c.quadraticCurveTo(x+w,y+h,x+w-br,y+h);
+  c.lineTo(x+bl,y+h);
+  if(bl)c.quadraticCurveTo(x,y+h,x,y+h-bl);
+  c.lineTo(x,y+tl);
+  if(tl)c.quadraticCurveTo(x,y,x+tl,y);
+  c.closePath();
+ }
+ function snapImg(img,w,h){
+  const oc=document.createElement('canvas');
+  oc.width=Math.max(1,Math.round(w*dpr));oc.height=Math.max(1,Math.round(h*dpr));
+  const ox=oc.getContext('2d');
+  ox.scale(dpr,dpr);
+  ox.fillStyle='#fffdf6';ox.fillRect(0,0,w,h);
+  if(img&&img.complete&&img.naturalWidth>0&&img.naturalHeight>0){
+   const sc=Math.min(w/img.naturalWidth,h/img.naturalHeight);
+   const dw=img.naturalWidth*sc, dh=img.naturalHeight*sc;
+   ox.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh);
+  }
+  return oc;
+ }
+ function clipHalf(pts,mx,my,nx,ny){
+  const out=[];
+  for(let k=0;k<pts.length;k++){
+   const a=pts[k], b=pts[(k+1)%pts.length];
+   const da=(a[0]-mx)*nx+(a[1]-my)*ny, db=(b[0]-mx)*nx+(b[1]-my)*ny;
+   if(da>=0)out.push(a);
+   if((da>=0)!==(db>=0)){
+    const t=da/(da-db);
+    out.push([a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t]);
+   }
+  }
+  return out;
+ }
+ function drawStatic(L,Rm){
+  ctx.setTransform(dpr,0,0,dpr,PAD_X*dpr,PAD_Y*dpr);
+  ctx.clearRect(-PAD_X,-PAD_Y,spreadW+PAD_X*2,H+PAD_Y*2);
+  ctx.save();
+  rr(ctx,0,0,spreadW,H,R,R,R,R);
+  ctx.clip();
+  ctx.drawImage(L,0,0,LW,H);
+  ctx.drawImage(Rm,S,0,RW,H);
+  ctx.restore();
+ }
+ function drawSpine(){
+  const gL=ctx.createLinearGradient(S-18,0,S,0);
+  gL.addColorStop(0,'rgba(0,0,0,0)');gL.addColorStop(1,'rgba(0,0,0,.08)');
+  ctx.fillStyle=gL;ctx.fillRect(S-18,0,18,H);
+  const gR=ctx.createLinearGradient(S,0,S+18,0);
+  gR.addColorStop(0,'rgba(0,0,0,.06)');gR.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=gR;ctx.fillRect(S,0,18,H);
+ }
+ // 立即绘出旧页，彻底消除新图解码前的闪烁
+ drawStatic(oldL,oldR);
+ let newL=null, newR=null, rafId=0, waitTimer=0, ended=false, t0=0;
+ const DUR=580;
+ const onResize=()=>finish();
+ window.addEventListener('resize',onResize);
+ function finish(){
+  if(ended)return;
+  ended=true;
+  if(rafId)cancelAnimationFrame(rafId);
+  if(waitTimer)clearTimeout(waitTimer);
+  window.removeEventListener('resize',onResize);
+  if(pic.complete&&pic.naturalWidth>0)pic.style.visibility='visible';
+  cv.remove();
+  if(pageCurl._finish===finish)pageCurl._finish=null;
+ }
+ pageCurl._finish=finish;
+ function renderCurl(p){
+  const e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+  if(e<=0.001){drawStatic(oldL,oldR);return;}
+  if(e>=0.999){drawStatic(newL,newR);return;}
+  const lift=Math.sin(Math.PI*e);
+  const fade=Math.min(1,e*7)*Math.min(1,(1-e)*6);
+  const P=dir>0?(RW*(1-e)+LW*e):(LW*(1-e)+RW*e);
+  const p0x=dir>0?(S+P):(S-P);
+  const cx=dir>0?(S+P*(1-2*e)):(S-P*(1-2*e));
+  const cy=H*0.068*lift;
+  const vx=cx-p0x, vy=cy;
+  const dist=Math.hypot(vx,vy)||1;
+  const nx=vx/dist, ny=vy/dist;
+  const mx=(p0x+cx)/2, my=cy/2;
+  const tx=dir>0?ny:-ny, ty=dir>0?-nx:nx;
+  const ux=2*nx*nx-1, uy=2*nx*ny, wx=-uy, wy=ux;
+  const ox=dir>0?cx:(cx-P*ux), oy=dir>0?cy:(cy-P*uy);
+  const BIG=Math.max(spreadW,H)*4;
+  const ax=mx-tx*BIG, ay=my-ty*BIG, bx=mx+tx*BIG, by=my+ty*BIG;
+  const baseL=dir>0?oldL:newL, baseR=dir>0?newR:oldR;
+  const frontImg=dir>0?oldR:oldL, backImg=dir>0?newL:newR;
+  const frontX=dir>0?S:0, frontW=dir>0?RW:LW;
+
+  ctx.setTransform(dpr,0,0,dpr,PAD_X*dpr,PAD_Y*dpr);
+  ctx.clearRect(-PAD_X,-PAD_Y,spreadW+PAD_X*2,H+PAD_Y*2);
+
+  // 1. 底层摊开页（旧滞留页 + 新露出的页）
+  ctx.save();
+  rr(ctx,0,0,spreadW,H,R,R,R,R);
+  ctx.clip();
+  ctx.drawImage(baseL,0,0,LW,H);
+  ctx.drawImage(baseR,S,0,RW,H);
+
+  // 2. 折线投射到新露出页上的柔和落影
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(ax,ay);ctx.lineTo(bx,by);
+  ctx.lineTo(bx-nx*BIG,by-ny*BIG);ctx.lineTo(ax-nx*BIG,ay-ny*BIG);
+  ctx.closePath();ctx.clip();
+  const underW=Math.min(spreadW*0.14,125)*(0.35+0.65*lift);
+  const ug=ctx.createLinearGradient(mx,my,mx-nx*underW,my-ny*underW);
+  ug.addColorStop(0,'rgba(0,0,0,'+(0.24*fade).toFixed(3)+')');
+  ug.addColorStop(0.28,'rgba(0,0,0,'+(0.10*fade).toFixed(3)+')');
+  ug.addColorStop(0.65,'rgba(0,0,0,'+(0.025*fade).toFixed(3)+')');
+  ug.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=ug;
+  ctx.fillRect(0,0,spreadW,H);
+  ctx.restore();
+
+  // 3. 尚未掀起的旧页正面（折线内侧）
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(frontX,0,frontW,H);
+  ctx.clip();
+  ctx.beginPath();
+  ctx.moveTo(ax,ay);ctx.lineTo(bx,by);
+  ctx.lineTo(bx+nx*BIG,by+ny*BIG);ctx.lineTo(ax+nx*BIG,ay+ny*BIG);
+  ctx.closePath();ctx.clip();
+  ctx.drawImage(frontImg,frontX,0,frontW,H);
+  const fg=ctx.createLinearGradient(mx,my,mx+nx*22,my+ny*22);
+  fg.addColorStop(0,'rgba(0,0,0,'+(0.10*fade).toFixed(3)+')');
+  fg.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=fg;
+  ctx.fillRect(frontX,0,frontW,H);
+  ctx.restore();
+
+  // 4. 书中缝淡淡装订阴影
+  drawSpine();
+  ctx.restore();
+
+  // 5. 翻起纸页背面（带真实新页画面 + 纸张弧面高光 + 投射阴影）
+  const corners=[
+   [ox,oy],
+   [ox+P*ux, oy+P*uy],
+   [ox+P*ux+H*wx, oy+P*uy+H*wy],
+   [ox+H*wx, oy+H*wy]
+  ];
+  const flap=clipHalf(corners,mx,my,nx,ny);
+  if(flap.length>=3){
+   const rTL=dir>0?R:0, rTR=dir>0?0:R, rBR=dir>0?0:R, rBL=dir>0?R:0;
+   // 5a. 翻起纸页向下方旧页投射的柔影（裁剪在折线翻折侧，避免溢到折线后）
+   ctx.save();
+   ctx.beginPath();
+   ctx.moveTo(ax,ay);ctx.lineTo(bx,by);
+   ctx.lineTo(bx+nx*BIG,by+ny*BIG);ctx.lineTo(ax+nx*BIG,ay+ny*BIG);
+   ctx.closePath();ctx.clip();
+   ctx.shadowColor='rgba(0,0,0,'+(0.24*fade).toFixed(3)+')';
+   ctx.shadowBlur=22*(0.35+0.65*lift);
+   ctx.shadowOffsetX=-8*dir*lift;
+   ctx.shadowOffsetY=5*lift;
+   ctx.save();
+   ctx.transform(ux,uy,wx,wy,ox,oy);
+   rr(ctx,0,0,P,H,rTL,rTR,rBR,rBL);
+   ctx.fillStyle='#fffdf6';
+   ctx.fill();
+   ctx.restore();
+   ctx.restore();
+
+   // 5b. 背面真实内容 + 纸张弧面折痕明暗
+   ctx.save();
+   ctx.beginPath();
+   ctx.moveTo(flap[0][0],flap[0][1]);
+   for(let k=1;k<flap.length;k++)ctx.lineTo(flap[k][0],flap[k][1]);
+   ctx.closePath();
+   ctx.clip();
+
+   ctx.save();
+   ctx.transform(ux,uy,wx,wy,ox,oy);
+   rr(ctx,0,0,P,H,rTL,rTR,rBR,rBL);
+   ctx.clip();
+   ctx.fillStyle='#fffdf6';
+   ctx.fillRect(0,0,P,H);
+   ctx.drawImage(backImg,0,0,P,H);
+   ctx.restore();
+
+   // 靠近折线的半透明卷纸高光与微暗，保留画质同时呈现纸张立体卷曲感
+   ctx.save();
+   ctx.transform(ux,uy,wx,wy,ox,oy);
+   rr(ctx,0,0,P,H,rTL,rTR,rBR,rBL);
+   ctx.clip();
+   ctx.setTransform(dpr,0,0,dpr,PAD_X*dpr,PAD_Y*dpr);
+   const curlW=Math.min(P*0.22,115)*(0.35+0.65*lift);
+   const cg=ctx.createLinearGradient(mx,my,mx+nx*curlW,my+ny*curlW);
+   cg.addColorStop(0,'rgba(0,0,0,'+(0.16*fade).toFixed(3)+')');
+   cg.addColorStop(0.13,'rgba(255,255,255,'+(0.36*fade).toFixed(3)+')');
+   cg.addColorStop(0.32,'rgba(255,255,255,'+(0.12*fade).toFixed(3)+')');
+   cg.addColorStop(0.58,'rgba(0,0,0,'+(0.045*fade).toFixed(3)+')');
+   cg.addColorStop(1,'rgba(0,0,0,0)');
+   ctx.fillStyle=cg;
+   ctx.fillRect(-PAD_X,-PAD_Y,spreadW+PAD_X*2,H+PAD_Y*2);
+   ctx.restore();
+
+   ctx.save();
+   ctx.transform(ux,uy,wx,wy,ox,oy);
+   rr(ctx,0,0,P,H,rTL,rTR,rBR,rBL);
+   ctx.strokeStyle='rgba(0,0,0,'+(0.07*fade).toFixed(3)+')';
+   ctx.lineWidth=1;
+   ctx.stroke();
+   ctx.restore();
+   ctx.restore();
+  }
+ }
+ let newLReady=false, newRReady=false;
+ function syncNew(){
+  if(!newLReady&&pic.complete&&pic.naturalWidth>0){newL=snapImg(pic,LW,H);newLReady=true;}
+  if(!newRReady&&qaPic.complete&&qaPic.naturalWidth>0){newR=snapImg(qaPic,RW,H);newRReady=true;}
+ }
+ function startAnim(){
+  if(ended)return;
+  if(waitTimer){clearTimeout(waitTimer);waitTimer=0;}
+  newL=snapImg(pic,LW,H); newLReady=pic.complete&&pic.naturalWidth>0;
+  newR=snapImg(qaPic,RW,H); newRReady=qaPic.complete&&qaPic.naturalWidth>0;
+  t0=performance.now();
+  function tick(now){
+   if(ended)return;
+   syncNew();
+   const p=Math.min(1,(now-t0)/DUR);
+   renderCurl(p);
+   if(p<1)rafId=requestAnimationFrame(tick);
+   else rafId=requestAnimationFrame(finish);
+  }
+  rafId=requestAnimationFrame(tick);
+ }
+ function readyBoth(){return pic.complete&&pic.naturalWidth>0&&qaPic.complete&&qaPic.naturalWidth>0;}
+ if(readyBoth()){
+  startAnim();
+ }else{
+  let started=false;
+  const check=()=>{if(!started&&!ended&&readyBoth()){started=true;startAnim();}};
+  pic.addEventListener('load',check,{once:true});
+  qaPic.addEventListener('load',check,{once:true});
+  waitTimer=setTimeout(()=>{if(!started&&!ended){started=true;startAnim();}},360);
+ }
+ return cv;
+}
+function snapPage(img,el){
+ const r=el&&el.getBoundingClientRect();
+ if(!r||!r.width||!r.height||!img||!img.complete||!img.naturalWidth)return null;
+ const dpr=Math.min(window.devicePixelRatio||1,2);
+ const oc=document.createElement('canvas');
+ oc.width=Math.max(1,Math.round(r.width*dpr));oc.height=Math.max(1,Math.round(r.height*dpr));
+ const ox=oc.getContext('2d');
+ ox.scale(dpr,dpr);
+ ox.fillStyle='#fffdf6';ox.fillRect(0,0,r.width,r.height);
+ const sc=Math.min(r.width/img.naturalWidth,r.height/img.naturalHeight);
+ const dw=img.naturalWidth*sc, dh=img.naturalHeight*sc;
+ ox.drawImage(img,(r.width-dw)/2,(r.height-dh)/2,dw,dh);
+ return oc;
+}
+const preloaded=new Set();
+function preload(i){
+ if(!pages[i])return;
+ const path=pages[i][1], enPath=pages[i][2];
+ [path,enPath,path.replace('lifecycle生命周期主题双语版','lifecycle生命周期主题跟读提问版'),path.replace('lifecycle生命周期主题双语版','lifecycle生命周期主题跟读提问版英文')].forEach(p=>{
+  if(preloaded.has(p))return;preloaded.add(p);const im=new Image();im.src='网页压缩图/'+p;
+ });
+}
+function show(pageIdx, sameView){
+ const i=pages[pageIdx]?pageIdx:0;
+ drawer(false);
+ if(sameView&&i===current)return;
+ const prevPage=sameView?current:-1;
+ if(current>=0)buttons[current].removeAttribute('aria-current');
+ current=i;
+
+ buttons[i].setAttribute('aria-current','page');
+ if(buttons[i].hidden){search.value='';search.oninput()}
+ groups[pages[i][4]].open=true;
+ buttons[i].scrollIntoView({block:'nearest'});
+ if(pageCurl._finish){const f=pageCurl._finish;f();}
+ const oldL=prevPage>=0?snapPage(pic,get('article')):null;
+ const oldR=prevPage>=0?snapPage(qaPic,get('.side')):null;
+ render();
+ preload(i+1);preload(i-1);
+ if(prevPage>=0&&oldL&&oldR){
+  pageCurl(oldL, oldR, i>prevPage?1:-1);
+ }
+ get('footer small').textContent=(i+1)+' / '+pages.length;
+ get('#prev').disabled=i===0;
+ get('#next').disabled=i===pages.length-1;
+ window.scrollTo(0,0);
+}
+function go(i){
+ if(!pages[i])return;
+ location.hash='lifecycle/'+(i+1);
+}
+get('#prev').onclick=()=>go(current-1);
+get('#next').onclick=()=>go(current+1);
+get('#lcHome').onclick=get('#lcHomeBar').onclick=()=>{location.hash='home'};
+function close(){
+ drawer(false);
+ clearTimeout(timer);
+ serial++;
+ audio.pause();
+ stopListen();
+ if(pageCurl._finish)pageCurl._finish();
+}
+function onKey(e){
+ if(e.key==='Escape')drawer(false);
+ if(e.target===search)return;
+ if(e.key==='ArrowRight')go(current+1);
+ if(e.key==='ArrowLeft')go(current-1);
+}
+return {
+ open(pageIdx, allowCurl){show(pageIdx, allowCurl)},
+ close,
+ onKey,
+ lastPage(){return current>=0?current:0}
+};
+}
+function createGoldfishReader(){
+ const root=document.querySelector('#gf');
+ const q=s=>root.querySelector(s);
+ const book=window.goldfishBook||{w:1152,h:648,pages:[]};
+ const pages=book.pages;
+ const nav=q('#gfNav'), pic=q('#gfPic'), svg=q('#gfSvg'), out=q('#gfOut'), titleEl=q('#gfTitle');
+ const btnEn=q('#gfEn'), btnZh=q('#gfZh'), btnRead=q('#gfRead'), btnEnable=q('#gfEnable');
+ const card=q('#gfCard'), countEl=q('#gfCount'), btnPrev=q('#gfPrev'), btnNext=q('#gfNext');
+ const audio=new Audio(), readAudio=new Audio();
+ let lang='en', current=-1, serial=0, readSerial=0, readingOn=false, autoNextTimer=0, timer, retry, rev=0;
+ const preloaded=new Set();
+ function drawer(open){
+  document.body.classList.toggle('open',open);
+  q('#gfMenu').setAttribute('aria-expanded',open);
+  if(open&&buttons[current])buttons[current].scrollIntoView({block:'nearest'});
+ }
+ q('#gfMenu').onclick=()=>drawer(true);
+ q('#gfDismiss').onclick=q('#gfVeil').onclick=()=>drawer(false);
+ q('#gfHome').onclick=q('#gfHomeBar').onclick=()=>{location.hash='home'};
+ const buttons=pages.map((p,i)=>{
+  const b=document.createElement('button');
+  const hasText=(p.enSpots&&p.enSpots.length)||(p.zhSpots&&p.zhSpots.length);
+  b.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b><div>'+p.zh+'<small>'+p.en+'</small></div>'+(hasText?'<em>点读</em>':'<em class="art">插画</em>');
+  b.onclick=()=>go(i);
+  nav.append(b);
+  return b;
+ });
+ function defaultHint(){
+  const p=pages[current];
+  if(!p)return '';
+  const spots=lang==='en'?p.enSpots:p.zhSpots;
+  if(!spots.length)return '纯图画页：找找小金鱼藏在哪里吧，也可点「精读模式」听故事';
+  return lang==='en'?'移到英文上听读，也可以点按，或点「精读模式」听整页故事':'移到中文上听读，也可以点按，或点「精读模式」听整页故事';
+ }
+ function stopRead(){
+  readSerial++;
+  readingOn=false;
+  if(autoNextTimer){clearTimeout(autoNextTimer);autoNextTimer=0}
+  btnRead.setAttribute('aria-pressed','false');
+  readAudio.ontimeupdate=null;
+  readAudio.onended=null;
+  readAudio.onerror=null;
+  readAudio.pause();
+ }
+ function startRead(){
+  if(current<0)return;
+  clearTimeout(timer);
+  if(autoNextTimer){clearTimeout(autoNextTimer);autoNextTimer=0}
+  serial++;
+  audio.pause();
+  const rid=++readSerial;
+  readingOn=true;
+  btnRead.setAttribute('aria-pressed','true');
+  btnEnable.hidden=true;
+  const no=String(current+1).padStart(2,'0');
+  const tl=(window.goldfishIntensive&&window.goldfishIntensive[lang]&&window.goldfishIntensive[lang][current])||[];
+  const sep=lang==='en'?': ':'：';
+  const showLine=t=>{
+   if(!tl.length){out.textContent=lang==='en'?'正在播放本页英文精读…':'正在播放本页中文精读…';return}
+   let cur=tl[0];
+   for(let k=0;k<tl.length;k++){if(t>=tl[k][0])cur=tl[k];else break}
+   out.textContent=cur[1]+sep+cur[2];
+  };
+  showLine(0);
+  readAudio.ontimeupdate=()=>{if(rid===readSerial&&readingOn)showLine(readAudio.currentTime)};
+  readAudio.onended=()=>{
+   if(rid!==readSerial||!readingOn)return;
+   if(current<pages.length-1){
+    out.textContent='即将自动翻到下一页…';
+    autoNextTimer=setTimeout(()=>{
+     autoNextTimer=0;
+     if(rid===readSerial&&readingOn&&current<pages.length-1)go(current+1);
+    },650);
+   }else{
+    readingOn=false;
+    btnRead.setAttribute('aria-pressed','false');
+    out.textContent=lang==='en'?'全书英文精读播放完毕 🎉':'全书中文精读播放完毕 🎉';
+   }
+  };
+  readAudio.onerror=()=>{
+   if(rid!==readSerial)return;
+   stopRead();
+   out.textContent='精读音频加载失败，请重试';
+  };
+  readAudio.src='小金鱼精读音频/'+lang+'_'+no+'.mp3';
+  readAudio.play().then(()=>{if(rid===readSerial)btnEnable.hidden=true}).catch(err=>{
+   if(rid!==readSerial)return;
+   retry=()=>startRead();
+   btnEnable.hidden=false;
+   out.textContent=err.name==='NotAllowedError'?'请先点一下页面或开启声音':'请点按重试';
+  });
+ }
+ function speak(text,clip){
+  clearTimeout(timer);
+  if(readingOn)stopRead();
+  const id=++serial;
+  audio.pause();
+  out.textContent=text;
+  audio.src='小金鱼音频/'+clip+'.mp3';
+  audio.playbackRate=1;
+  audio.play().then(()=>{if(id===serial)btnEnable.hidden=true}).catch(err=>{
+   if(id!==serial)return;
+   retry=()=>speak(text,clip);
+   btnEnable.hidden=false;
+   out.textContent=err.name==='NotAllowedError'?'请先点一下文字或开启声音':'请点按重试';
+  });
+ }
+ btnEnable.onclick=()=>retry?.();
+ function buildHotspots(spots){
+  svg.replaceChildren();
+  spots.forEach(([text,[x0,y0,x1,y1],clip])=>{
+   const el=document.createElementNS(svg.namespaceURI,'rect');
+   el.setAttribute('x',x0);el.setAttribute('y',y0);
+   el.setAttribute('width',x1-x0);el.setAttribute('height',y1-y0);
+   el.setAttribute('rx',10);el.setAttribute('role','button');
+   el.setAttribute('tabindex',0);el.setAttribute('aria-label',text);
+   const read=()=>speak(text,clip);
+   el.onpointerenter=e=>{
+    if(e.pointerType!=='mouse'||readingOn)return;
+    clearTimeout(timer);
+    timer=setTimeout(()=>{if(!readingOn&&(audio.paused||out.textContent!==text))read()},85);
+   };
+   el.onpointerleave=()=>clearTimeout(timer);
+   el.onclick=read;
+   el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)read()}};
+   svg.append(el);
+  });
+ }
+ function preload(i){
+  const p=pages[i];if(!p)return;
+  [p.enImg,p.zhImg].forEach(src=>{if(preloaded.has(src))return;preloaded.add(src);const im=new Image();im.src=src});
+ }
+ // 单图跨页书本折页动画（以图片中缝 W/2 为书脊）
+ function snapSpread(img,el){
+  const r=el&&el.getBoundingClientRect();
+  if(!r||!r.width||!r.height||!img||!img.complete||!img.naturalWidth)return null;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const oc=document.createElement('canvas');
+  oc.width=Math.max(1,Math.round(r.width*dpr));oc.height=Math.max(1,Math.round(r.height*dpr));
+  const ox=oc.getContext('2d');
+  ox.scale(dpr,dpr);
+  ox.fillStyle='#ffffff';ox.fillRect(0,0,r.width,r.height);
+  const sc=Math.min(r.width/img.naturalWidth,r.height/img.naturalHeight);
+  const dw=img.naturalWidth*sc, dh=img.naturalHeight*sc;
+  ox.drawImage(img,(r.width-dw)/2,(r.height-dh)/2,dw,dh);
+  return oc;
+ }
+ function gfCurl(oldSp, dir){
+  if(!oldSp)return null;
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches)return null;
+  const r=card.getBoundingClientRect();
+  const W=r.width, H=r.height;
+  if(!W||!H)return null;
+  const S=W/2, R=parseFloat(getComputedStyle(card).borderTopLeftRadius)||20;
+  const PAD_X=30, PAD_Y=Math.round(H*0.09);
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const cv=document.createElement('canvas');
+  cv.width=Math.round((W+PAD_X*2)*dpr);cv.height=Math.round((H+PAD_Y*2)*dpr);
+  cv.style.cssText='position:fixed;left:'+(r.left-PAD_X)+'px;top:'+(r.top-PAD_Y)+'px;width:'+(W+PAD_X*2)+'px;height:'+(H+PAD_Y*2)+'px;pointer-events:none;z-index:30';
+  const ctx=cv.getContext('2d');if(!ctx)return null;
+  document.body.append(cv);
+  function rr(c,x,y,w,h,tl,tr,br,bl){
+   c.beginPath();c.moveTo(x+tl,y);c.lineTo(x+w-tr,y);
+   if(tr)c.quadraticCurveTo(x+w,y,x+w,y+tr);c.lineTo(x+w,y+h-br);
+   if(br)c.quadraticCurveTo(x+w,y+h,x+w-br,y+h);c.lineTo(x+bl,y+h);
+   if(bl)c.quadraticCurveTo(x,y+h,x,y+h-bl);c.lineTo(x,y+tl);
+   if(tl)c.quadraticCurveTo(x,y,x+tl,y);c.closePath();
+  }
+  function clipHalf(pts,mx,my,nx,ny){
+   const outPts=[];
+   for(let k=0;k<pts.length;k++){
+    const a=pts[k],b=pts[(k+1)%pts.length];
+    const da=(a[0]-mx)*nx+(a[1]-my)*ny,db=(b[0]-mx)*nx+(b[1]-my)*ny;
+    if(da>=0)outPts.push(a);
+    if((da>=0)!==(db>=0)){const t=da/(da-db);outPts.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}
+   }
+   return outPts;
+  }
+  function drawHalf(sp,half,dx,dy,dw,dh){
+   const sw=sp.width/2, sh=sp.height;
+   ctx.drawImage(sp,half?sw:0,0,sw,sh,dx,dy,dw,dh);
+  }
+  function drawStatic(sp){
+   ctx.setTransform(dpr,0,0,dpr,PAD_X*dpr,PAD_Y*dpr);
+   ctx.clearRect(-PAD_X,-PAD_Y,W+PAD_X*2,H+PAD_Y*2);
+   ctx.save();rr(ctx,0,0,W,H,R,R,R,R);ctx.clip();
+   ctx.drawImage(sp,0,0,W,H);
+   ctx.restore();
+  }
+  drawStatic(oldSp);
+  let newSp=null, newReady=false, rafId=0, waitTimer=0, ended=false, t0=0;
+  const DUR=540;
+  const onResize=()=>finish();
+  window.addEventListener('resize',onResize);
+  function finish(){
+   if(ended)return;ended=true;
+   if(rafId)cancelAnimationFrame(rafId);
+   if(waitTimer)clearTimeout(waitTimer);
+   window.removeEventListener('resize',onResize);
+   if(pic.complete&&pic.naturalWidth>0)pic.style.visibility='visible';
+   cv.remove();
+   if(gfCurl._finish===finish)gfCurl._finish=null;
+  }
+  gfCurl._finish=finish;
+  function renderCurl(p){
+   const e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+   if(e<=0.001){drawStatic(oldSp);return}
+   if(e>=0.999){drawStatic(newSp);return}
+   const lift=Math.sin(Math.PI*e);
+   const fade=Math.min(1,e*7)*Math.min(1,(1-e)*6);
+   const P=S;
+   const p0x=dir>0?(S+P):(S-P);
+   const cx=dir>0?(S+P*(1-2*e)):(S-P*(1-2*e));
+   const cy=H*0.068*lift;
+   const vx=cx-p0x, vy=cy, dist=Math.hypot(vx,vy)||1;
+   const nx=vx/dist, ny=vy/dist, mx=(p0x+cx)/2, my=cy/2;
+   const tx=dir>0?ny:-ny, ty=dir>0?-nx:nx;
+   const ux=2*nx*nx-1, uy=2*nx*ny, wx=-uy, wy=ux;
+   const ox=dir>0?cx:(cx-P*ux), oy=dir>0?cy:(cy-P*uy);
+   const BIG=Math.max(W,H)*4;
+   const ax=mx-tx*BIG, ay=my-ty*BIG, bx=mx+tx*BIG, by=my+ty*BIG;
+   ctx.setTransform(dpr,0,0,dpr,PAD_X*dpr,PAD_Y*dpr);
+   ctx.clearRect(-PAD_X,-PAD_Y,W+PAD_X*2,H+PAD_Y*2);
+   ctx.save();rr(ctx,0,0,W,H,R,R,R,R);ctx.clip();
+   drawHalf(dir>0?oldSp:newSp,0,0,0,S,H);
+   drawHalf(dir>0?newSp:oldSp,1,S,0,S,H);
+   ctx.save();
+   ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.lineTo(bx-nx*BIG,by-ny*BIG);ctx.lineTo(ax-nx*BIG,ay-ny*BIG);ctx.closePath();ctx.clip();
+   const underW=Math.min(W*0.13,120)*(0.35+0.65*lift);
+   const ug=ctx.createLinearGradient(mx,my,mx-nx*underW,my-ny*underW);
+   ug.addColorStop(0,'rgba(0,0,0,'+(0.22*fade).toFixed(3)+')');
+   ug.addColorStop(0.3,'rgba(0,0,0,'+(0.09*fade).toFixed(3)+')');
+   ug.addColorStop(1,'rgba(0,0,0,0)');
+   ctx.fillStyle=ug;ctx.fillRect(0,0,W,H);
+   ctx.restore();
+   ctx.save();
+   const fx=dir>0?S:0;
+   ctx.beginPath();ctx.rect(fx,0,S,H);ctx.clip();
+   ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.lineTo(bx+nx*BIG,by+ny*BIG);ctx.lineTo(ax+nx*BIG,ay+ny*BIG);ctx.closePath();ctx.clip();
+   drawHalf(oldSp,dir>0?1:0,fx,0,S,H);
+   ctx.restore();
+   ctx.restore();
+   const corners=[[ox,oy],[ox+P*ux,oy+P*uy],[ox+P*ux+H*wx,oy+P*uy+H*wy],[ox+H*wx,oy+H*wy]];
+   const flap=clipHalf(corners,mx,my,nx,ny);
+   if(flap.length>=3){
+    const rTL=dir>0?R:0,rTR=dir>0?0:R,rBR=dir>0?0:R,rBL=dir>0?R:0;
+    ctx.save();
+    ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.lineTo(bx+nx*BIG,by+ny*BIG);ctx.lineTo(ax+nx*BIG,ay+ny*BIG);ctx.closePath();ctx.clip();
+    ctx.shadowColor='rgba(0,0,0,'+(0.22*fade).toFixed(3)+')';
+    ctx.shadowBlur=20*(0.35+0.65*lift);ctx.shadowOffsetX=-7*dir*lift;ctx.shadowOffsetY=4*lift;
+    ctx.save();ctx.transform(ux,uy,wx,wy,ox,oy);rr(ctx,0,0,P,H,rTL,rTR,rBR,rBL);ctx.fillStyle='#ffffff';ctx.fill();ctx.restore();
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath();ctx.moveTo(flap[0][0],flap[0][1]);for(let k=1;k<flap.length;k++)ctx.lineTo(flap[k][0],flap[k][1]);ctx.closePath();ctx.clip();
+    ctx.save();ctx.transform(ux,uy,wx,wy,ox,oy);rr(ctx,0,0,P,H,rTL,rTR,rBR,rBL);ctx.clip();
+    ctx.fillStyle='#ffffff';ctx.fillRect(0,0,P,H);
+    drawHalf(newSp,dir>0?0:1,0,0,P,H);
+    ctx.restore();
+    ctx.save();ctx.transform(ux,uy,wx,wy,ox,oy);rr(ctx,0,0,P,H,rTL,rTR,rBR,rBL);ctx.clip();
+    ctx.setTransform(dpr,0,0,dpr,PAD_X*dpr,PAD_Y*dpr);
+    const curlW=Math.min(P*0.22,110)*(0.35+0.65*lift);
+    const cg=ctx.createLinearGradient(mx,my,mx+nx*curlW,my+ny*curlW);
+    cg.addColorStop(0,'rgba(0,0,0,'+(0.15*fade).toFixed(3)+')');
+    cg.addColorStop(0.14,'rgba(255,255,255,'+(0.34*fade).toFixed(3)+')');
+    cg.addColorStop(0.55,'rgba(0,0,0,'+(0.04*fade).toFixed(3)+')');
+    cg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=cg;ctx.fillRect(-PAD_X,-PAD_Y,W+PAD_X*2,H+PAD_Y*2);
+    ctx.restore();
+    ctx.restore();
+   }
+  }
+  function startAnim(){
+   if(ended)return;
+   if(waitTimer){clearTimeout(waitTimer);waitTimer=0}
+   newSp=snapSpread(pic,card)||oldSp;
+   newReady=pic.complete&&pic.naturalWidth>0;
+   t0=performance.now();
+   function tick(now){
+    if(ended)return;
+    if(!newReady&&pic.complete&&pic.naturalWidth>0){newSp=snapSpread(pic,card)||newSp;newReady=true}
+    const p=Math.min(1,(now-t0)/DUR);
+    renderCurl(p);
+    if(p<1)rafId=requestAnimationFrame(tick);
+    else rafId=requestAnimationFrame(finish);
+   }
+   rafId=requestAnimationFrame(tick);
+  }
+  if(pic.complete&&pic.naturalWidth>0){startAnim()}
+  else{
+   let started=false;
+   const check=()=>{if(!started&&!ended&&pic.complete&&pic.naturalWidth>0){started=true;startAnim()}};
+   pic.addEventListener('load',check,{once:true});
+   waitTimer=setTimeout(()=>{if(!started&&!ended){started=true;startAnim()}},360);
+  }
+  return cv;
+ }
+ function render(){
+  clearTimeout(timer);
+  if(autoNextTimer){clearTimeout(autoNextTimer);autoNextTimer=0}
+  serial++;
+  audio.pause();
+  retry=null;
+  btnEnable.hidden=true;
+  svg.replaceChildren();
+  const p=pages[current];if(!p)return;
+  const r=++rev;
+  const isEn=lang==='en';
+  const spots=isEn?p.enSpots:p.zhSpots;
+  titleEl.textContent=isEn?('The Goldfish Got Away · '+p.en):('小金鱼逃走了 · '+p.zh);
+  document.title=isEn?'The Goldfish Got Away':'小金鱼逃走了';
+  svg.setAttribute('aria-label',isEn?('The Goldfish Got Away - '+p.en):('小金鱼逃走了 - '+p.zh));
+  out.textContent='加载中…';
+  pic.alt=isEn?p.en:p.zh;
+  pic.style.visibility='hidden';
+  pic.onload=()=>{
+   if(r!==rev)return;
+   pic.style.visibility='visible';
+   if(spots.length)buildHotspots(spots);
+   if(!readingOn)out.textContent=defaultHint();
+  };
+  pic.onerror=()=>{if(r===rev)out.textContent='图片加载失败，请刷新重试'};
+  pic.src=isEn?p.enImg:p.zhImg;
+  if(readingOn)startRead();
+ }
+ function setLang(next){
+  if(lang===next)return;
+  if(gfCurl._finish)gfCurl._finish();
+  lang=next;
+  btnEn.setAttribute('aria-pressed',lang==='en');
+  btnZh.setAttribute('aria-pressed',lang==='zh');
+  if(current>=0)render();
+ }
+ btnEn.onclick=()=>setLang('en');
+ btnZh.onclick=()=>setLang('zh');
+ btnRead.onclick=()=>{
+  if(readingOn){stopRead();out.textContent=defaultHint();return}
+  startRead();
+ };
+ function show(pageIdx, sameView){
+  const i=pages[pageIdx]?pageIdx:0;
+  drawer(false);
+  if(sameView&&i===current)return;
+  const prevPage=sameView?current:-1;
+  if(current>=0)buttons[current].removeAttribute('aria-current');
+  current=i;
+  buttons[i].setAttribute('aria-current','page');
+  buttons[i].scrollIntoView({block:'nearest'});
+  if(gfCurl._finish)gfCurl._finish();
+  const oldSp=prevPage>=0?snapSpread(pic,card):null;
+  render();
+  preload(i+1);preload(i-1);
+  if(prevPage>=0&&oldSp)gfCurl(oldSp, i>prevPage?1:-1);
+  countEl.textContent=(i+1)+' / '+pages.length;
+  btnPrev.disabled=i===0;
+  btnNext.disabled=i===pages.length-1;
+  window.scrollTo(0,0);
+ }
+ function go(i){
+  if(!pages[i])return;
+  location.hash='goldfish/'+(i+1);
+ }
+ btnPrev.onclick=()=>go(current-1);
+ btnNext.onclick=()=>go(current+1);
+ function close(){
+  drawer(false);
+  clearTimeout(timer);
+  serial++;
+  audio.pause();
+  stopRead();
+  if(gfCurl._finish)gfCurl._finish();
+ }
+ function onKey(e){
+  if(e.key==='Escape')drawer(false);
+  if(e.key==='ArrowRight')go(current+1);
+  if(e.key==='ArrowLeft')go(current-1);
+ }
+ return {
+  open(pageIdx, allowCurl){show(pageIdx, allowCurl)},
+  close,
+  onKey,
+  lastPage(){return current>=0?current:0}
+ };
+}
+let appStarted=false;
+function initApp(){
+ if(appStarted)return;
+ appStarted=true;
+ const homeEl=document.querySelector('#home');
+ const readerEl=document.querySelector('#reader');
+ const gfEl=document.querySelector('#gf');
+ const lc=createLifecycleReader();
+ const gf=createGoldfishReader();
+ let activeView='';
+ document.querySelector('#openLifecycle').onclick=()=>{location.hash='lifecycle/'+(lc.lastPage()+1)};
+ document.querySelector('#openGoldfish').onclick=()=>{location.hash='goldfish/'+(gf.lastPage()+1)};
+ function parseRoute(){
+  const raw=location.hash.replace(/^#/,'').trim();
+  if(!raw||raw==='home')return {view:'home',page:0};
+  if(/^\d+$/.test(raw))return {view:'lifecycle',page:Math.max(0,Number(raw)-1)};
+  const mLc=raw.match(/^lifecycle(?:\/(\d+))?$/);
+  if(mLc)return {view:'lifecycle',page:mLc[1]?Math.max(0,Number(mLc[1])-1):lc.lastPage()};
+  const mGf=raw.match(/^goldfish(?:\/(\d+))?$/);
+  if(mGf)return {view:'goldfish',page:mGf[1]?Math.max(0,Number(mGf[1])-1):gf.lastPage()};
+  return {view:'home',page:0};
+ }
+ function applyRoute(){
+  const {view,page}=parseRoute();
+  const sameView=view===activeView;
+  if(!sameView){
+   if(activeView==='lifecycle')lc.close();
+   if(activeView==='goldfish')gf.close();
+   document.body.classList.remove('open');
+   homeEl.hidden=view!=='home';
+   readerEl.hidden=view!=='lifecycle';
+   gfEl.hidden=view!=='goldfish';
+   document.body.classList.toggle('home',view==='home');
+   activeView=view;
+  }
+  if(view==='home'){
+   document.title='萌宝英文乐园 · 双语绘本点读';
+   window.scrollTo(0,0);
+  }else if(view==='lifecycle'){
+   lc.open(page, sameView);
+  }else if(view==='goldfish'){
+   gf.open(page, sameView);
+  }
+ }
+ window.onhashchange=applyRoute;
+ document.onkeydown=e=>{
+  if(activeView==='lifecycle')lc.onKey(e);
+  else if(activeView==='goldfish')gf.onKey(e);
+ };
+ applyRoute();
+ // 点击动效：录屏时能看清点了哪里（指针位置涟漪）
+ const tapLayer=document.createElement('div');
+ tapLayer.id='tapLayer';
+ document.body.append(tapLayer);
+ function tapAt(x,y){
+  const ring=document.createElement('span'),dot=document.createElement('span');
+  ring.className='tap-ring';dot.className='tap-dot';
+  ring.style.left=dot.style.left=x+'px';
+  ring.style.top=dot.style.top=y+'px';
+  tapLayer.append(ring,dot);
+  setTimeout(()=>{ring.remove();dot.remove()},900);
+ }
+ document.addEventListener('pointerdown',e=>{
+  if(e.button)return;
+  tapAt(e.clientX,e.clientY);
+ },true);
+ document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  const el=document.activeElement,r=el&&el.getBoundingClientRect();
+  if(!r||(!r.width&&!r.height))return;
+  tapAt(r.left+r.width/2,r.top+r.height/2);
+ },true);
+}
+window.startReader=initApp;
+</script></body></html>
