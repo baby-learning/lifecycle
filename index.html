@@ -1,0 +1,1368 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>萌宝英文乐园 · 双语绘本点读</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff6df;color:#492e14;font:16px system-ui,sans-serif}
+main{max-width:1240px;margin:auto;padding:0 12px 24px}
+header{position:sticky;top:0;z-index:4;display:flex;gap:10px;align-items:center;height:82px;overflow:hidden;background:#fff6dff7;padding:12px 0}
+header span{font-size:33px;flex:none}
+h1{font-size:19px;margin:0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+output{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;height:2.72em;line-height:1.36;font-size:14px;color:#78512e;overflow:hidden;overflow-wrap:anywhere}
+section{flex:1;min-width:0}
+button{font:inherit;cursor:pointer;border:0;padding:0;background:transparent;color:inherit}
+header button{border-radius:30px;padding:9px 14px;background:white;border:1px solid #efd39d;font-size:14px;font-weight:600}
+header button[aria-pressed=true]{background:#86490b;color:white}
+img{width:100%;height:100%;object-fit:contain;display:block;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none}
+.copy-notice{max-width:940px;margin:28px auto 0;padding:14px 18px;border-radius:16px;background:#fffdf7cc;border:1px solid #eadcc0;text-align:center;font-size:12.5px;line-height:1.7;color:#7d5e3a}
+.copy-notice .en{font-size:11.5px;color:#977853;margin-top:2px}
+.sp-copy-bar{text-align:center;font-size:12px;line-height:1.6;color:#8a6a44;padding:0 12px 12px;user-select:none}
+svg{position:absolute;inset:0;width:100%;height:100%}
+.modes{display:flex;background:white;border:1px solid #efd39d;border-radius:30px;padding:2px}
+header .modes button{border:none;padding:7px 10px}
+@media(max-width:600px){main{padding:0}header{gap:5px;padding:6px 8px;height:56px;flex-wrap:nowrap}header span{display:none}h1{font-size:16px}output{font-size:12px;-webkit-line-clamp:1;height:1.36em}header button{font-size:13px;padding:6px 8px}}
+[hidden]{display:none!important}
+body{padding-left:252px}
+aside{position:fixed;inset:0 auto 0 0;width:252px;display:flex;flex-direction:column;background:#fffdf6;border-right:1px solid #eddfbd;z-index:8;padding:20px 12px 0}
+aside strong{font-size:19px;display:flex;align-items:center;gap:8px;padding:0 6px}
+aside small{font-size:13px;color:#926c42;margin-left:auto}
+input{font:inherit;font-size:15px;background:white;border:1px solid #e6d9bc;border-radius:12px;padding:10px;margin:16px 2px 10px;min-width:0}
+nav{overflow:auto;overscroll-behavior:contain;padding:0 3px 22px}
+nav button{display:flex;align-items:center;gap:10px;width:100%;padding:11px 10px;border-radius:12px;text-align:left;margin:2px 0}
+nav button:hover{background:#f8f0db}
+nav button[aria-current=page]{background:#ffe7a3;font-weight:700}
+nav b{color:#97724f;font:13px system-ui;font-variant-numeric:tabular-nums;min-width:26px}
+nav em{font:12px system-ui;background:#def2dd;color:#235e39;padding:3px 7px;border-radius:10px;margin-left:auto}
+#gfMenu,#gfDismiss,#gfVeil,#spMenu,#spDismiss,#spVeil{display:none}
+footer{display:flex;align-items:center;justify-content:center;gap:14px;padding:18px 6px}
+footer button{background:white;border-radius:18px;padding:9px 18px}
+button:disabled{opacity:.4}
+@media(max-width:860px){
+ body{padding:0}
+ aside{display:none}
+ body.open aside{display:flex}
+ #gfMenu,#gfDismiss,body.open #gfVeil,#spMenu,#spDismiss,body.open #spVeil{display:block}
+ #gfVeil,#spVeil{position:fixed;inset:0;background:#261a0c60;z-index:7}
+ #gfDismiss,#spDismiss{padding:4px;font-size:19px}
+}
+@media(max-width:600px){header section{min-width:95px}header .modes button{padding:7px}output{font-size:12px}#spHomeBar{display:none}}
+nav summary{cursor:pointer;font-weight:650;padding:12px 4px;border-bottom:1px solid #efe7d5}
+nav small{display:block;margin:2px 0 0;font-weight:400;font-size:12px}
+summary small{padding-left:21px}
+nav button{padding:8px 6px;font-size:15px}
+nav details[open] summary{color:#804209}
+header{flex-wrap:wrap}
+
+body.locked,body.home{padding:0}
+/* 首页绘本菜单 */
+#home{min-height:100vh;min-height:100svh;padding:clamp(28px,5vw,56px) 20px 48px;background:radial-gradient(ellipse at top left,#e5f4d7,transparent 55%),radial-gradient(ellipse at bottom right,#ffe5ae,transparent 60%)}
+.home-inner{max-width:940px;margin:0 auto}
+.home-head{text-align:center;margin-bottom:clamp(24px,4vw,40px)}
+.home-brand{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:99px;background:#fffdf7;border:1px solid #e9dbbd;color:#226446;font-size:14px;font-weight:700}
+.home-head h2{font-size:clamp(26px,4vw,34px);margin:14px 0 8px;color:#492e14}
+.home-head p{margin:0;color:#78512e;font-size:15px}
+.books{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.book-card{display:flex;flex-direction:column;text-align:left;background:#fffdf7;border:1px solid #e9dbbd;border-radius:26px;overflow:hidden;box-shadow:0 12px 34px #74552414;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.book-card:hover{transform:translateY(-4px);box-shadow:0 18px 42px #74552420;border-color:#d8b779}
+.book-cover{position:relative;aspect-ratio:16/10;background:#fff6df;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:14px}
+.book-cover img{width:100%;height:100%;object-fit:contain;border-radius:12px;filter:drop-shadow(0 6px 14px rgba(73,46,20,.14))}
+.book-body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
+.book-tags{display:flex;flex-wrap:wrap;gap:6px}
+.book-tags span{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:#f4ead2;color:#7a4a16}
+.book-tags span.green{background:#def2dd;color:#226446}
+.book-body h3{font-size:21px;margin:2px 0 0;color:#492e14}
+.book-body h3 small{font-size:14px;font-weight:500;color:#926c42;margin-left:6px}
+.book-body p{margin:0;font-size:14px;line-height:1.6;color:#735533;flex:1}
+.book-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.book-cta{display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;border-radius:99px;background:#226446;color:white;font-size:14px;font-weight:650;transition:background .18s ease,transform .15s ease}
+.book-cta:hover{background:#1b5239}
+.book-cta-game{background:#e0456f}
+.book-cta-game:hover{background:#c5345d}
+.book-cover{cursor:pointer}
+.book-card.featured{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);border-color:#c8e0c7;box-shadow:0 16px 40px #22644618}
+.book-card.featured .book-cover{aspect-ratio:auto;min-height:250px;background:#ffffff;padding:12px}
+.book-card.featured .book-cover img{filter:none;border-radius:14px}
+.book-card.featured .book-body{padding:26px 28px;justify-content:center}
+.book-card.featured .book-body h3{font-size:24px}
+@media(max-width:720px){.books{grid-template-columns:1fr;gap:18px}.book-card.featured{grid-template-columns:1fr}.book-card.featured .book-cover{min-height:0;aspect-ratio:16/10}.book-card.featured .book-body{padding:20px 22px 22px}.book-card.featured .book-body h3{font-size:21px}}
+/* 小芽立体百科绘本双页点读 */
+#spStage{--h:min(calc(100svh - 150px),calc((100vw - 292px)*0.707));display:flex;gap:0;justify-content:center;align-items:flex-start}
+#spStage .sp-left{position:relative;width:calc(var(--h)*0.7072);height:var(--h);margin:0;border-radius:20px 0 0 20px;overflow:hidden;box-shadow:0 6px 22px #19453012;background:#fffdf6;flex:none;aspect-ratio:1000/1414}
+#spStage .sp-right{position:relative;width:calc(var(--h)*0.7072);height:var(--h);margin:0;border-radius:0 20px 20px 0;overflow:hidden;box-shadow:0 6px 22px #19453012;background:#fffdf6;flex:none;aspect-ratio:1000/1414}
+#spStage img{width:100%;height:100%;object-fit:contain;display:block;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none}
+.copy-notice{max-width:940px;margin:28px auto 0;padding:14px 18px;border-radius:16px;background:#fffdf7cc;border:1px solid #eadcc0;text-align:center;font-size:12.5px;line-height:1.7;color:#7d5e3a}
+.copy-notice .en{font-size:11.5px;color:#977853;margin-top:2px}
+.sp-copy-bar{text-align:center;font-size:12px;line-height:1.6;color:#8a6a44;padding:0 12px 12px;user-select:none}
+#spLSvg rect,#spRSvg rect{fill:transparent;stroke:none;outline:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#spLSvg rect:hover,#spRSvg rect:hover{fill:rgba(46,164,95,.09);stroke:rgba(34,120,68,.35);stroke-width:2}
+#spEnable{background:#ffca41}
+#spMobTabs{display:none;justify-content:center;gap:8px;margin:0 0 10px}
+#spMobTabs button{border-radius:99px;padding:6px 16px;background:white;border:1px solid #efd39d;font-size:13px;font-weight:650;color:#6c3e0d}
+#spMobTabs button[aria-pressed=true]{background:#226446;color:white;border-color:#226446}
+@media(max-width:1080px){
+ #spMobTabs{display:flex}
+ #spStage{--h:auto}
+ #spStage .sp-left,#spStage .sp-right{width:min(100%,calc((100svh - 186px)*0.7072));height:auto;border-radius:20px}
+ #spStage[data-tab="left"] .sp-right{display:none}
+ #spStage[data-tab="right"] .sp-left{display:none}
+}
+@media(max-width:600px){
+ #spStage .sp-left,#spStage .sp-right{width:min(100%,calc((100svh - 130px)*0.7072));border-radius:10px}
+}
+/* 小金鱼互动小游戏全屏区 */
+#gfGame{min-height:100vh;min-height:100svh;padding:10px 14px 20px;background:radial-gradient(ellipse at top left,#e5f4d7,transparent 55%),radial-gradient(ellipse at bottom right,#ffe5ae,transparent 60%)}
+.gfg-wrap{max-width:1180px;margin:0 auto}
+.gfg-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:4px 0 10px}
+.gfg-top button{border-radius:99px;padding:8px 14px;background:white;border:1px solid #efd39d;font-size:14px;font-weight:650;white-space:nowrap}
+.gfg-top button[aria-pressed=true]{background:#e0456f;color:white;border-color:#e0456f}
+.gfg-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-right:auto}
+.gfg-top .modes{margin:0}
+.gfg-top .modes button{border:none;padding:6px 11px}
+.gfg-top .modes button[aria-pressed=true]{background:#86490b;color:white}
+#gfgHome{background:#fff8e6;color:#6c3e0d;border-color:#e6c98e}
+#gfgHint{background:#fff3c4;border-color:#ebc56a;color:#7a4a0a}
+.gfg-sub{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.gfg-dots{display:flex;flex-wrap:wrap;gap:6px}
+.gfg-dot{border-radius:99px;padding:5px 12px;background:#fffdf7;border:1px solid #e6d5b2;font-size:13px;font-weight:600;color:#6d4a23}
+.gfg-dot.on{background:#226446;color:#fff;border-color:#226446}
+.gfg-stars{font-size:15px;font-weight:700;color:#9b5306;background:#fff3c4;border:1px solid #ebc56a;border-radius:99px;padding:4px 12px}
+.gfg-banner{font-size:14px;font-weight:600;color:#5d3c1c;background:#fffdf7d9;border:1px solid #ecdcb9;border-radius:14px;padding:7px 14px;margin-bottom:10px;text-align:center}
+.gfg-stage{position:relative;margin:0 auto;width:min(100%,calc((100svh - 196px) * 1.7777778));aspect-ratio:1152/648;border-radius:22px;overflow:hidden;box-shadow:0 12px 34px rgba(73,46,20,.14);background:#fff}
+#gfgCanvas{width:100%;height:100%;display:block;touch-action:none;cursor:pointer;user-select:none}
+.gfg-modal{position:absolute;inset:0;background:rgba(42,27,12,.45);display:grid;place-items:center;padding:18px;z-index:5}
+.gfg-modal-card{background:#fffdf7;border:2px solid #f0d79f;border-radius:26px;padding:24px 26px;max-width:440px;width:100%;text-align:center;box-shadow:0 18px 46px rgba(42,27,12,.25)}
+.gfg-modal-card h3{font-size:23px;margin:0 0 10px;color:#492e14}
+.gfg-modal-card p{margin:0 0 18px;font-size:15px;line-height:1.6;color:#735533}
+.gfg-modal-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.gfg-btn-primary{padding:11px 20px;border-radius:99px;background:#e0456f;color:white;font-size:15px;font-weight:700}
+.gfg-btn-ghost{padding:11px 18px;border-radius:99px;background:#f5ead2;color:#6c3e0d;font-size:14px;font-weight:650}
+@media(max-width:640px){#gfGame{padding:8px 8px 16px}.gfg-top{gap:6px}.gfg-top button{font-size:12.5px;padding:6px 10px}.gfg-dot{font-size:12px;padding:4px 9px}.gfg-banner{font-size:13px;padding:6px 10px}.gfg-stage{width:100%;border-radius:14px}}
+/* 返回首页按钮 */
+.back-home{display:flex;align-items:center;gap:6px;width:100%;padding:9px 12px;margin:0 0 14px;border-radius:12px;background:#f7ecd2;color:#6c3e0d;font-size:14px;font-weight:650}
+.back-home:hover{background:#f0dfb8}
+header .home-pill{background:#fff8e6;color:#6c3e0d;border-color:#e6c98e;white-space:nowrap;flex:none}
+header .home-pill:hover{background:#f7e8c2}
+/* 小金鱼逃走了单图点读页 */
+#gfStage{display:flex;justify-content:center;align-items:center;padding:4px 0 0}
+#gfCard{position:relative;margin:0 auto;width:min(100%,calc((100svh - 156px) * 1.7777778));aspect-ratio:1152/648;height:auto;min-height:0;border-radius:20px;overflow:hidden;box-shadow:0 8px 28px #19453016;background:#fff}
+#gfSvg rect{fill:transparent;stroke:none;outline:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#gfEnable{background:#ffca41}
+#gfRead{white-space:nowrap;flex:none}
+#gfAside nav em.art{background:#f2ead8;color:#856642}
+@media(max-width:600px){#gfStage{padding:8px}#gfCard{width:min(100%,calc((100svh - 110px) * 1.7777778));border-radius:12px}#gfHeader section{min-width:68px}}
+#gate{display:grid;place-items:center;min-height:100vh;min-height:100svh;padding:22px;background:radial-gradient(ellipse at top left,#e5f4d7,transparent 58%),radial-gradient(ellipse at bottom right,#ffe5ae,transparent 65%)}
+#gate form{background:#fffdf7;border:1px solid #e9dbbd;box-shadow:0 15px 48px #74552416;border-radius:28px;width:min(100%,410px);padding:34px clamp(20px,6vw,36px);text-align:center}
+#gate strong{color:#347055;font-size:15px}
+#gate h2{font-size:24px;margin:12px 0 24px}
+#gate label{display:block;text-align:left;font-weight:600}
+#nickname,#gate button{width:100%;font-size:16px;border-radius:14px;padding:14px;margin:9px 0}
+#nickname::placeholder{font-size:clamp(11px,3.25vw,14px)}
+#nickname:focus{outline:2px solid #347055}
+#gate button{background:#226446;color:white;font-weight:650}
+#gate p{margin:10px 0 0;line-height:1.65;font-size:14px;color:#735533}
+#gate #syncRule{margin:8px 0 0;padding-left:18px;text-align:left;font-size:13.5px;line-height:1.75;color:#735533}
+#gate #notice{color:#a03218;font-weight:600}
+/* 点击动效：录屏时能看清点了哪里 */
+#tapLayer{position:fixed;inset:0;pointer-events:none;z-index:60}
+.tap-ring,.tap-dot{position:absolute;border-radius:50%}
+.tap-ring{width:16px;height:16px;margin:-8px 0 0 -8px;border:2.5px solid #ff1f4b;box-shadow:0 0 0 2px #ffffffcc,0 0 12px #ff1f4bcc;animation:tapRing .75s linear forwards}
+.tap-dot{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;background:#ff1f4b;box-shadow:0 0 0 2px #fff;animation:tapDot .5s linear forwards}
+@keyframes tapRing{from{transform:scale(.5);opacity:1}to{transform:scale(1.9);opacity:0}}
+@keyframes tapDot{from{transform:scale(1);opacity:.95}to{transform:scale(.25);opacity:0}}
+@media(prefers-reduced-motion:reduce){.tap-ring,.tap-dot{animation-duration:.01s}}
+</style>
+<body class="locked">
+<div id="gate">
+<form autocomplete="off">
+<strong>🌱 萌宝英文乐园</strong>
+<h2>双语绘本互动点读</h2>
+<label for="nickname">请输入您的抖音 / 小红书昵称</label>
+<input id="nickname" placeholder="抖音或小红书主页昵称（表情可忽略，区分大小写）" autocapitalize="off" spellcheck="false" required maxlength="128">
+<button type="submit">进入点读</button>
+<p id="notice" role="alert"></p>
+<p>两个平台的粉丝名单都支持，输入任一昵称即可。可省略🌸、🐻、❤️等表情，需保留标点、空格和大小写；纯表情昵称请完整输入。</p>
+<p id="refreshHint" role="status">关注「萌宝英文乐园」抖音号 / 小红书号，粉丝名单更新时间：</p>
+<ul id="syncRule"><li>8:00–22:00 关注 → 下一个整点后即可进入</li><li>22:00–次日 8:00 关注 → 次日 8:00 后即可进入</li></ul>
+</form>
+</div>
+<div id="home" hidden>
+<div class="home-inner">
+<div class="home-head">
+<span class="home-brand">🌱 萌宝英文乐园</span>
+<h2>选择一本点读绘本</h2>
+<p>点选下方绘本进入互动点读，支持随时返回切换</p>
+</div>
+<div class="books">
+<div class="book-card" id="cardSprout">
+<div class="book-cover" id="coverSprout" style="background:#ffffff;padding:10px"><img src="网页压缩图/sprout-cover.webp" alt="小芽立体百科绘本 Little Sprout Books" style="filter:none"></div>
+<div class="book-body">
+<div class="book-tags"><span class="green" id="spMetaTag">19 大系列 · 167 册</span><span>英文 / 中文切换</span><span>3D 百科 · 点读 · 熏听</span></div>
+<h3>小芽立体百科绘本 <small>Little Sprout Books</small></h3>
+<p>原创 3D 皮克斯画风儿童百科点读绘本！涵盖动物成长、植物、交通工具、昆虫、海洋、恐龙、宇宙与情绪等系列，支持纯英文与纯中文一键切换、逐词点读及亲子跟读问答。</p>
+<div class="book-actions"><button class="book-cta" id="openSprout" type="button">进入点读 ›</button></div>
+</div>
+</div>
+<div class="book-card" id="cardGoldfish">
+<div class="book-cover" id="coverGoldfish"><img src="网页压缩图/小金鱼逃走了/英文版/01.webp" alt="小金鱼逃走了"></div>
+<div class="book-body">
+<div class="book-tags"><span class="green">13 页完整绘本</span><span>英文 / 中文切换</span><span>点读 · 精读 · 互动小游戏</span></div>
+<h3>小金鱼逃走了 <small>The Goldfish Got Away</small></h3>
+<p>五味太郎经典视觉寻找绘本，支持中英点读、双角色亲子精读，还可以和宝宝一起玩四关「寻找小金鱼」互动小游戏！</p>
+<div class="book-actions"><button class="book-cta" id="openGoldfish" type="button">进入点读 ›</button><button class="book-cta book-cta-game" id="openGoldfishGame" type="button">🐠 寻找小金鱼</button></div>
+</div>
+</div>
+</div>
+<div class="copy-notice" role="contentinfo">
+<div>© 2026 北京童心拾光新媒体文化传媒中心。保留所有权利。未经书面许可，不得复制、转载、改编、商用或用于二次售卖。</div>
+<div class="en">All rights reserved. No reproduction, redistribution or commercial use without written permission.</div>
+</div>
+</div>
+</div>
+<div id="sprout" hidden>
+<button id="spVeil" aria-label="关闭目录"></button>
+<aside id="spAside">
+<button class="back-home" id="spHome" type="button">‹ 返回绘本首页</button>
+<strong>🌱 小芽百科 <small id="spTotal"></small><button id="spDismiss" aria-label="关闭目录">×</button></strong>
+<input id="spSearch" type="search" placeholder="搜索主题、系列或页码" aria-label="搜索主题、系列或页码">
+<nav id="spNav" aria-label="小芽系列目录"></nav><p hidden id="spEmpty">没有找到相关主题</p>
+</aside>
+<main><header id="spHeader">
+<button id="spMenu">目录</button>
+<button class="home-pill" id="spHomeBar" type="button">‹ 首页</button>
+<span id="spEmoji">🌱</span><section><h1 id="spTitle">Little Sprout Books</h1><output id="spOut"></output></section>
+<button hidden id="spEnable">开启声音</button>
+<div class="modes" role="group" aria-label="点读语言">
+<button id="spEn" aria-pressed="true">英文</button>
+<button id="spZh" aria-pressed="false">中文</button>
+</div>
+<button id="spSlow" aria-pressed="false">慢速</button>
+<button id="spListen" aria-pressed="false">熏听</button>
+</header>
+<div id="spMobTabs" role="group" aria-label="切换左右页">
+<button id="spTabL" type="button" aria-pressed="true">🎨 百科左页</button>
+<button id="spTabR" type="button" aria-pressed="false">📖 跟读与问答</button>
+</div>
+<div id="spStage" data-tab="left">
+<div class="sp-left" id="spLeft"><img id="spLPic" alt="小芽百科左页"><svg id="spLSvg" preserveAspectRatio="none" viewBox="0 0 1000 1414"></svg></div>
+<div class="sp-right" id="spRight"><img id="spRPic" alt="跟读提问右页"><svg id="spRSvg" preserveAspectRatio="none" viewBox="0 0 1000 1414"></svg></div>
+</div>
+<footer><button id="spPrev">‹ 上一页</button><small id="spCount"></small><button id="spNext">下一页 ›</button></footer>
+<div class="sp-copy-bar">© 2026 北京童心拾光新媒体文化传媒中心。保留所有权利。未经书面许可，不得复制、转载、改编、商用或用于二次售卖。<br>All rights reserved. No reproduction, redistribution or commercial use without written permission.</div>
+</main></div>
+<div id="gf" hidden>
+<button id="gfVeil" aria-label="关闭目录"></button>
+<aside id="gfAside">
+<button class="back-home" id="gfHome" type="button">‹ 返回绘本首页</button>
+<strong>🐠 小金鱼逃走了 <small>13 页</small><button id="gfDismiss" aria-label="关闭目录">×</button></strong>
+<nav id="gfNav" aria-label="绘本页码"></nav>
+</aside>
+<main><header id="gfHeader">
+<button id="gfMenu">目录</button>
+<button class="home-pill" id="gfHomeBar" type="button">‹ 首页</button>
+<span>🐠</span><section><h1 id="gfTitle">The Goldfish Got Away</h1><output id="gfOut"></output></section>
+<button hidden id="gfEnable">开启声音</button>
+<div class="modes" role="group" aria-label="点读语言">
+<button id="gfEn" aria-pressed="true">英文</button>
+<button id="gfZh" aria-pressed="false">中文</button>
+</div>
+<button id="gfRead" aria-pressed="false">精读模式</button>
+</header>
+<div id="gfStage"><div id="gfCard"><img id="gfPic" alt="小金鱼逃走了"><svg id="gfSvg" preserveAspectRatio="none" viewBox="0 0 1152 648"></svg></div></div>
+<footer id="gfFooter"><button id="gfPrev">‹ 上一页</button><small id="gfCount"></small><button id="gfNext">下一页 ›</button></footer>
+</main></div>
+<div id="gfGame" hidden>
+<div class="gfg-wrap">
+<div class="gfg-top">
+<button id="gfgHome" type="button">‹ 首页</button>
+<div class="gfg-tabs" role="tablist" aria-label="小金鱼关卡">
+<button id="gfgTab1" type="button" aria-pressed="true">1 躲猫猫</button>
+<button id="gfgTab2" type="button" aria-pressed="false">2 游动学词</button>
+<button id="gfgTab3" type="button" aria-pressed="false">3 鱼群找主角</button>
+<button id="gfgTab4" type="button" aria-pressed="false">4 水下吃虫</button>
+</div>
+<div class="modes" role="group" aria-label="游戏语言">
+<button id="gfgEn" type="button" aria-pressed="true">英文</button>
+<button id="gfgZh" type="button" aria-pressed="false">中文</button>
+</div>
+<button id="gfgHint" type="button">💡 提示</button>
+</div>
+<div class="gfg-sub" id="gfgSub"></div>
+<div class="gfg-banner" id="gfgBanner">Where is the goldfish? Tap to find it!</div>
+<div class="gfg-stage">
+<canvas id="gfgCanvas" width="1152" height="648"></canvas>
+<div class="gfg-modal" id="gfgModal" hidden>
+<div class="gfg-modal-card">
+<h3 id="gfgModalTitle"></h3>
+<p id="gfgModalDesc"></p>
+<div class="gfg-modal-btns" id="gfgModalBtns"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script src="小芽目录.js"></script>
+<script src="小金鱼数据.js"></script>
+<script src="小金鱼精读数据.js"></script>
+<script src="小金鱼游戏.js"></script>
+<script>
+const gate=document.querySelector('#gate'),form=gate.querySelector('form'),field=form.querySelector('input'),submit=form.querySelector('button'),notice=form.querySelector('#notice');
+const hint=form.querySelector('#refreshHint');
+async function latestChecks(){
+ try{return await readChecks(false)}
+ catch{return readChecks(true)}
+}
+async function readChecks(backup){
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),10000);
+ try{
+  const base=backup?'https://raw.githubusercontent.com/baby-learning/lifecycle/main/access.js?t=':
+   'https://api.github.com/repos/baby-learning/lifecycle/contents/access.js?ref=main&t=';
+  const response=await fetch(base+Date.now(),
+   {cache:'no-store',credentials:'omit',signal:controller.signal});
+  if(!response.ok)throw Error();
+  const source=(backup?await response.text():atob((await response.json()).content)).trim();
+  if(!source.startsWith('window.readerChecks=')||!source.endsWith(';'))throw Error();
+  const [salt,values]=JSON.parse(source.slice('window.readerChecks='.length,-1));
+  if(!/^[a-f0-9]{32}$/.test(salt)||!Array.isArray(values)||!values.length||
+     !values.every(v=>/^[a-f0-9]{64}$/.test(v)))throw Error();
+  return [salt,values];
+ }finally{clearTimeout(timeout)}
+}
+function nicknameKey(name){
+ const original=name.trim().normalize('NFKC');
+ const text=original.replace(/(?:[0-9#*]\ufe0f?\u20e3|[⌚-⌛⏩-⏬⏰⏳◽-◾☔-☕♈-♓♥♿⚓⚡⚪-⚫⚽-⚾⛄-⛅⛎⛔⛪⛲-⛳⛵⛺⛽✅✊-✋✨❌❎❓-❕❗❣-❤➕-➗➰➿⬛-⬜⭐⭕🀄🃏🆎🆑-🆚🇦-🇿🈁🈚🈯🈲-🈶🈸-🈺🉐-🉑🌀-🌠🌭-🌵🌷-🍼🍾-🎓🎠-🏊🏏-🏓🏠-🏰🏴🏸-🐾👀👂-📼📿-🔽🕋-🕎🕐-🕧🕺🖕-🖖🖤🗻-🙏🚀-🛅🛌🛐-🛒🛕-🛘🛜-🛟🛫-🛬🛴-🛼🟠-🟫🟰🤌-🤺🤼-🥅🥇-🧿🩰-🩼🪀-🪊🪎-🫆🫈🫍-🫜🫟-🫪🫯-🫸](?:[\ufe0e\ufe0f]|[\u{e0020}-\u{e007f}])*|[©®‼⁉™ℹ↔↕↖↗↘↙↩↪⌨⏏⏭⏮⏯⏱⏲⏸⏹⏺Ⓜ▪▫▶◀◻◼☀☁☂☃☄☎☑☘☝☠☢☣☦☪☮☯☸☹☺♀♂♟♠♣♥♦♨♻♾⚒⚔⚕⚖⚗⚙⚛⚜⚠⚧⚰⚱⛈⛏⛑⛓⛩⛰⛱⛴⛷⛸⛹✂✈✉✌✍✏✒✔✖✝✡✳✴❄❇❣❤➡⤴⤵⬅⬆⬇〰〽㊗㊙🅰🅱🅾🅿🈂🈷🌡🌤🌥🌦🌧🌨🌩🌪🌫🌬🌶🍽🎖🎗🎙🎚🎛🎞🎟🏋🏌🏍🏎🏔🏕🏖🏗🏘🏙🏚🏛🏜🏝🏞🏟🏳🏵🏷🐿👁📽🕉🕊🕯🕰🕳🕴🕵🕶🕷🕸🕹🖇🖊🖋🖌🖍🖐🖥🖨🖱🖲🖼🗂🗃🗄🗑🗒🗓🗜🗝🗞🗡🗣🗨🗯🗳🗺🛋🛍🛎🛏🛠🛡🛢🛣🛤🛥🛩🛰🛳]\ufe0f)\u200d?/gu,'').trim();
+ return text.normalize('NFKC')||original;
+}
+async function matches(name){
+ let checks=window.readerChecks;
+ if(!checks){
+  try{checks=await latestChecks()}catch{checks=null}
+ }
+ if(!checks)await new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='access.js?v='+Date.now();
+  const timer=setTimeout(reject,15000);
+  script.onload=()=>{clearTimeout(timer);resolve()};
+  script.onerror=()=>{clearTimeout(timer);reject()};
+  document.head.append(script);
+ });
+ checks=checks||window.readerChecks;
+ if(!checks)throw Error();
+ const [salt,values]=checks;
+ const encoder=new TextEncoder();
+ const key=await crypto.subtle.importKey('raw',encoder.encode(nicknameKey(name)),'PBKDF2',false,['deriveBits']);
+ const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:encoder.encode(salt),iterations:120000},key,256);
+ return values.includes(Array.from(new Uint8Array(bits),x=>x.toString(16).padStart(2,'0')).join(''));
+}
+form.onsubmit=async e=>{
+ e.preventDefault();
+ if(submit.disabled)return;
+ if(!field.value.trim()){notice.textContent='请输入您的抖音 / 小红书昵称';return}
+ submit.disabled=field.readOnly=true;
+ notice.textContent='正在核对昵称…';
+ try{
+  if(!await matches(field.value)){
+   notice.textContent='没查到你的昵称：请确认已关注「萌宝英文乐园」抖音号或小红书号，昵称与主页一致（区分大小写）；刚关注请看上方同步时间。';
+   window.readerChecks=null;
+   return;
+  }
+ }catch{
+  notice.textContent='暂时无法验证，请检查网络或换用新版浏览器重试。';
+  return;
+ }finally{submit.disabled=field.readOnly=false}
+ field.value='';
+ gate.remove();
+ document.body.classList.remove('locked');
+ initApp();
+};
+function createGoldfishReader(){
+ const root=document.querySelector('#gf');
+ const q=s=>root.querySelector(s);
+ const book=window.goldfishBook||{w:1152,h:648,pages:[]};
+ const pages=book.pages;
+ const nav=q('#gfNav'), pic=q('#gfPic'), svg=q('#gfSvg'), out=q('#gfOut'), titleEl=q('#gfTitle');
+ const btnEn=q('#gfEn'), btnZh=q('#gfZh'), btnRead=q('#gfRead'), btnEnable=q('#gfEnable');
+ const card=q('#gfCard'), countEl=q('#gfCount'), btnPrev=q('#gfPrev'), btnNext=q('#gfNext');
+ const audio=new Audio(), readAudio=new Audio();
+ let lang='en', current=-1, serial=0, readSerial=0, readingOn=false, autoNextTimer=0, timer, retry, rev=0;
+ const preloaded=new Set();
+ function drawer(open){
+  document.body.classList.toggle('open',open);
+  q('#gfMenu').setAttribute('aria-expanded',open);
+  if(open&&buttons[current])buttons[current].scrollIntoView({block:'nearest'});
+ }
+ q('#gfMenu').onclick=()=>drawer(true);
+ q('#gfDismiss').onclick=q('#gfVeil').onclick=()=>drawer(false);
+ q('#gfHome').onclick=q('#gfHomeBar').onclick=()=>{location.hash='home'};
+ const buttons=pages.map((p,i)=>{
+  const b=document.createElement('button');
+  const hasText=(p.enSpots&&p.enSpots.length)||(p.zhSpots&&p.zhSpots.length);
+  b.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b><div>'+p.zh+'<small>'+p.en+'</small></div>'+(hasText?'<em>点读</em>':'<em class="art">插画</em>');
+  b.onclick=()=>go(i);
+  nav.append(b);
+  return b;
+ });
+ function defaultHint(){
+  const p=pages[current];
+  if(!p)return '';
+  const spots=lang==='en'?p.enSpots:p.zhSpots;
+  if(!spots.length)return '纯图画页：找找小金鱼藏在哪里吧，也可点「精读模式」听故事';
+  return lang==='en'?'移到英文上听读，也可以点按，或点「精读模式」听整页故事':'移到中文上听读，也可以点按，或点「精读模式」听整页故事';
+ }
+ function stopRead(){
+  readSerial++;
+  readingOn=false;
+  if(autoNextTimer){clearTimeout(autoNextTimer);autoNextTimer=0}
+  btnRead.setAttribute('aria-pressed','false');
+  readAudio.ontimeupdate=null;
+  readAudio.onended=null;
+  readAudio.onerror=null;
+  readAudio.pause();
+ }
+ function startRead(){
+  if(current<0)return;
+  clearTimeout(timer);
+  if(autoNextTimer){clearTimeout(autoNextTimer);autoNextTimer=0}
+  serial++;
+  audio.pause();
+  const rid=++readSerial;
+  readingOn=true;
+  btnRead.setAttribute('aria-pressed','true');
+  btnEnable.hidden=true;
+  const no=String(current+1).padStart(2,'0');
+  const tl=(window.goldfishIntensive&&window.goldfishIntensive[lang]&&window.goldfishIntensive[lang][current])||[];
+  const sep=lang==='en'?': ':'：';
+  const showLine=t=>{
+   if(!tl.length){out.textContent=lang==='en'?'正在播放本页英文精读…':'正在播放本页中文精读…';return}
+   let cur=tl[0];
+   for(let k=0;k<tl.length;k++){if(t>=tl[k][0])cur=tl[k];else break}
+   out.textContent=cur[1]+sep+cur[2];
+  };
+  showLine(0);
+  readAudio.ontimeupdate=()=>{if(rid===readSerial&&readingOn)showLine(readAudio.currentTime)};
+  readAudio.onended=()=>{
+   if(rid!==readSerial||!readingOn)return;
+   if(current<pages.length-1){
+    out.textContent='即将自动翻到下一页…';
+    autoNextTimer=setTimeout(()=>{
+     autoNextTimer=0;
+     if(rid===readSerial&&readingOn&&current<pages.length-1)go(current+1);
+    },650);
+   }else{
+    readingOn=false;
+    btnRead.setAttribute('aria-pressed','false');
+    out.textContent=lang==='en'?'全书英文精读播放完毕 🎉':'全书中文精读播放完毕 🎉';
+   }
+  };
+  readAudio.onerror=()=>{
+   if(rid!==readSerial)return;
+   stopRead();
+   out.textContent='精读音频加载失败，请重试';
+  };
+  readAudio.src='小金鱼精读音频/'+lang+'_'+no+'.mp3';
+  readAudio.play().then(()=>{if(rid===readSerial)btnEnable.hidden=true}).catch(err=>{
+   if(rid!==readSerial)return;
+   retry=()=>startRead();
+   btnEnable.hidden=false;
+   out.textContent=err.name==='NotAllowedError'?'请先点一下页面或开启声音':'请点按重试';
+  });
+ }
+ function speak(text,clip){
+  clearTimeout(timer);
+  if(readingOn)stopRead();
+  const id=++serial;
+  audio.pause();
+  out.textContent=text;
+  audio.src='小金鱼音频/'+clip+'.mp3';
+  audio.playbackRate=1;
+  audio.play().then(()=>{if(id===serial)btnEnable.hidden=true}).catch(err=>{
+   if(id!==serial)return;
+   retry=()=>speak(text,clip);
+   btnEnable.hidden=false;
+   out.textContent=err.name==='NotAllowedError'?'请先点一下文字或开启声音':'请点按重试';
+  });
+ }
+ btnEnable.onclick=()=>retry?.();
+ function buildHotspots(spots){
+  svg.replaceChildren();
+  spots.forEach(([text,[x0,y0,x1,y1],clip])=>{
+   const el=document.createElementNS(svg.namespaceURI,'rect');
+   el.setAttribute('x',x0);el.setAttribute('y',y0);
+   el.setAttribute('width',x1-x0);el.setAttribute('height',y1-y0);
+   el.setAttribute('rx',10);el.setAttribute('role','button');
+   el.setAttribute('tabindex',0);el.setAttribute('aria-label',text);
+   const read=()=>speak(text,clip);
+   el.onpointerenter=e=>{
+    if(e.pointerType!=='mouse'||readingOn)return;
+    clearTimeout(timer);
+    timer=setTimeout(()=>{if(!readingOn&&(audio.paused||out.textContent!==text))read()},85);
+   };
+   el.onpointerleave=()=>clearTimeout(timer);
+   el.onclick=read;
+   el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)read()}};
+   svg.append(el);
+  });
+ }
+ function preload(i){
+  const p=pages[i];if(!p)return;
+  [p.enImg,p.zhImg].forEach(src=>{if(preloaded.has(src))return;preloaded.add(src);const im=new Image();im.src=src});
+ }
+ // 单图跨页书本折页动画（以图片中缝 W/2 为书脊）
+ function snapSpread(img,el){
+  const r=el&&el.getBoundingClientRect();
+  if(!r||!r.width||!r.height||!img||!img.complete||!img.naturalWidth)return null;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const oc=document.createElement('canvas');
+  oc.width=Math.max(1,Math.round(r.width*dpr));oc.height=Math.max(1,Math.round(r.height*dpr));
+  const ox=oc.getContext('2d');
+  ox.scale(dpr,dpr);
+  ox.fillStyle='#ffffff';ox.fillRect(0,0,r.width,r.height);
+  const sc=Math.min(r.width/img.naturalWidth,r.height/img.naturalHeight);
+  const dw=img.naturalWidth*sc, dh=img.naturalHeight*sc;
+  ox.drawImage(img,(r.width-dw)/2,(r.height-dh)/2,dw,dh);
+  return oc;
+ }
+ function gfCurl(oldSp, dir){
+  if(!oldSp)return null;
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches)return null;
+  const r=card.getBoundingClientRect();
+  const W=r.width, H=r.height;
+  if(!W||!H)return null;
+  const S=W/2, R=parseFloat(getComputedStyle(card).borderTopLeftRadius)||20;
+  const PAD_X=30, PAD_Y=Math.round(H*0.09);
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const cv=document.createElement('canvas');
+  cv.width=Math.round((W+PAD_X*2)*dpr);cv.height=Math.round((H+PAD_Y*2)*dpr);
+  cv.style.cssText='position:fixed;left:'+(r.left-PAD_X)+'px;top:'+(r.top-PAD_Y)+'px;width:'+(W+PAD_X*2)+'px;height:'+(H+PAD_Y*2)+'px;pointer-events:none;z-index:30';
+  const ctx=cv.getContext('2d');if(!ctx)return null;
+  document.body.append(cv);
+  function rr(c,x,y,w,h,tl,tr,br,bl){
+   c.beginPath();c.moveTo(x+tl,y);c.lineTo(x+w-tr,y);
+   if(tr)c.quadraticCurveTo(x+w,y,x+w,y+tr);c.lineTo(x+w,y+h-br);
+   if(br)c.quadraticCurveTo(x+w,y+h,x+w-br,y+h);c.lineTo(x+bl,y+h);
+   if(bl)c.quadraticCurveTo(x,y+h,x,y+h-bl);c.lineTo(x,y+tl);
+   if(tl)c.quadraticCurveTo(x,y,x+tl,y);c.closePath();
+  }
+  function clipHalf(pts,mx,my,nx,ny){
+   const outPts=[];
+   for(let k=0;k<pts.length;k++){
+    const a=pts[k],b=pts[(k+1)%pts.length];
+    const da=(a[0]-mx)*nx+(a[1]-my)*ny,db=(b[0]-mx)*nx+(b[1]-my)*ny;
+    if(da>=0)outPts.push(a);
+    if((da>=0)!==(db>=0)){const t=da/(da-db);outPts.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}
+   }
+   return outPts;
+  }
+  function drawHalf(sp,half,dx,dy,dw,dh){
+   const sw=sp.width/2, sh=sp.height;
+   ctx.drawImage(sp,half?sw:0,0,sw,sh,dx,dy,dw,dh);
+  }
+  function drawStatic(sp){
+   ctx.setTransform(dpr,0,0,dpr,PAD_X*dpr,PAD_Y*dpr);
+   ctx.clearRect(-PAD_X,-PAD_Y,W+PAD_X*2,H+PAD_Y*2);
+   ctx.save();rr(ctx,0,0,W,H,R,R,R,R);ctx.clip();
+   ctx.drawImage(sp,0,0,W,H);
+   ctx.restore();
+  }
+  drawStatic(oldSp);
+  let newSp=null, newReady=false, rafId=0, waitTimer=0, ended=false, t0=0;
+  const DUR=540;
+  const onResize=()=>finish();
+  window.addEventListener('resize',onResize);
+  function finish(){
+   if(ended)return;ended=true;
+   if(rafId)cancelAnimationFrame(rafId);
+   if(waitTimer)clearTimeout(waitTimer);
+   window.removeEventListener('resize',onResize);
+   if(pic.complete&&pic.naturalWidth>0)pic.style.visibility='visible';
+   cv.remove();
+   if(gfCurl._finish===finish)gfCurl._finish=null;
+  }
+  gfCurl._finish=finish;
+  function renderCurl(p){
+   const e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+   if(e<=0.001){drawStatic(oldSp);return}
+   if(e>=0.999){drawStatic(newSp);return}
+   const lift=Math.sin(Math.PI*e);
+   const fade=Math.min(1,e*7)*Math.min(1,(1-e)*6);
+   const P=S;
+   const p0x=dir>0?(S+P):(S-P);
+   const cx=dir>0?(S+P*(1-2*e)):(S-P*(1-2*e));
+   const cy=H*0.068*lift;
+   const vx=cx-p0x, vy=cy, dist=Math.hypot(vx,vy)||1;
+   const nx=vx/dist, ny=vy/dist, mx=(p0x+cx)/2, my=cy/2;
+   const tx=dir>0?ny:-ny, ty=dir>0?-nx:nx;
+   const ux=2*nx*nx-1, uy=2*nx*ny, wx=-uy, wy=ux;
+   const ox=dir>0?cx:(cx-P*ux), oy=dir>0?cy:(cy-P*uy);
+   const BIG=Math.max(W,H)*4;
+   const ax=mx-tx*BIG, ay=my-ty*BIG, bx=mx+tx*BIG, by=my+ty*BIG;
+   ctx.setTransform(dpr,0,0,dpr,PAD_X*dpr,PAD_Y*dpr);
+   ctx.clearRect(-PAD_X,-PAD_Y,W+PAD_X*2,H+PAD_Y*2);
+   ctx.save();rr(ctx,0,0,W,H,R,R,R,R);ctx.clip();
+   drawHalf(dir>0?oldSp:newSp,0,0,0,S,H);
+   drawHalf(dir>0?newSp:oldSp,1,S,0,S,H);
+   ctx.save();
+   ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.lineTo(bx-nx*BIG,by-ny*BIG);ctx.lineTo(ax-nx*BIG,ay-ny*BIG);ctx.closePath();ctx.clip();
+   const underW=Math.min(W*0.13,120)*(0.35+0.65*lift);
+   const ug=ctx.createLinearGradient(mx,my,mx-nx*underW,my-ny*underW);
+   ug.addColorStop(0,'rgba(0,0,0,'+(0.22*fade).toFixed(3)+')');
+   ug.addColorStop(0.3,'rgba(0,0,0,'+(0.09*fade).toFixed(3)+')');
+   ug.addColorStop(1,'rgba(0,0,0,0)');
+   ctx.fillStyle=ug;ctx.fillRect(0,0,W,H);
+   ctx.restore();
+   ctx.save();
+   const fx=dir>0?S:0;
+   ctx.beginPath();ctx.rect(fx,0,S,H);ctx.clip();
+   ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.lineTo(bx+nx*BIG,by+ny*BIG);ctx.lineTo(ax+nx*BIG,ay+ny*BIG);ctx.closePath();ctx.clip();
+   drawHalf(oldSp,dir>0?1:0,fx,0,S,H);
+   ctx.restore();
+   ctx.restore();
+   const corners=[[ox,oy],[ox+P*ux,oy+P*uy],[ox+P*ux+H*wx,oy+P*uy+H*wy],[ox+H*wx,oy+H*wy]];
+   const flap=clipHalf(corners,mx,my,nx,ny);
+   if(flap.length>=3){
+    const rTL=dir>0?R:0,rTR=dir>0?0:R,rBR=dir>0?0:R,rBL=dir>0?R:0;
+    ctx.save();
+    ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.lineTo(bx+nx*BIG,by+ny*BIG);ctx.lineTo(ax+nx*BIG,ay+ny*BIG);ctx.closePath();ctx.clip();
+    ctx.shadowColor='rgba(0,0,0,'+(0.22*fade).toFixed(3)+')';
+    ctx.shadowBlur=20*(0.35+0.65*lift);ctx.shadowOffsetX=-7*dir*lift;ctx.shadowOffsetY=4*lift;
+    ctx.save();ctx.transform(ux,uy,wx,wy,ox,oy);rr(ctx,0,0,P,H,rTL,rTR,rBR,rBL);ctx.fillStyle='#ffffff';ctx.fill();ctx.restore();
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath();ctx.moveTo(flap[0][0],flap[0][1]);for(let k=1;k<flap.length;k++)ctx.lineTo(flap[k][0],flap[k][1]);ctx.closePath();ctx.clip();
+    ctx.save();ctx.transform(ux,uy,wx,wy,ox,oy);rr(ctx,0,0,P,H,rTL,rTR,rBR,rBL);ctx.clip();
+    ctx.fillStyle='#ffffff';ctx.fillRect(0,0,P,H);
+    drawHalf(newSp,dir>0?0:1,0,0,P,H);
+    ctx.restore();
+    ctx.save();ctx.transform(ux,uy,wx,wy,ox,oy);rr(ctx,0,0,P,H,rTL,rTR,rBR,rBL);ctx.clip();
+    ctx.setTransform(dpr,0,0,dpr,PAD_X*dpr,PAD_Y*dpr);
+    const curlW=Math.min(P*0.22,110)*(0.35+0.65*lift);
+    const cg=ctx.createLinearGradient(mx,my,mx+nx*curlW,my+ny*curlW);
+    cg.addColorStop(0,'rgba(0,0,0,'+(0.15*fade).toFixed(3)+')');
+    cg.addColorStop(0.14,'rgba(255,255,255,'+(0.34*fade).toFixed(3)+')');
+    cg.addColorStop(0.55,'rgba(0,0,0,'+(0.04*fade).toFixed(3)+')');
+    cg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=cg;ctx.fillRect(-PAD_X,-PAD_Y,W+PAD_X*2,H+PAD_Y*2);
+    ctx.restore();
+    ctx.restore();
+   }
+  }
+  function startAnim(){
+   if(ended)return;
+   if(waitTimer){clearTimeout(waitTimer);waitTimer=0}
+   newSp=snapSpread(pic,card)||oldSp;
+   newReady=pic.complete&&pic.naturalWidth>0;
+   t0=performance.now();
+   function tick(now){
+    if(ended)return;
+    if(!newReady&&pic.complete&&pic.naturalWidth>0){newSp=snapSpread(pic,card)||newSp;newReady=true}
+    const p=Math.min(1,(now-t0)/DUR);
+    renderCurl(p);
+    if(p<1)rafId=requestAnimationFrame(tick);
+    else rafId=requestAnimationFrame(finish);
+   }
+   rafId=requestAnimationFrame(tick);
+  }
+  if(pic.complete&&pic.naturalWidth>0){startAnim()}
+  else{
+   let started=false;
+   const check=()=>{if(!started&&!ended&&pic.complete&&pic.naturalWidth>0){started=true;startAnim()}};
+   pic.addEventListener('load',check,{once:true});
+   waitTimer=setTimeout(()=>{if(!started&&!ended){started=true;startAnim()}},360);
+  }
+  return cv;
+ }
+ function render(){
+  clearTimeout(timer);
+  if(autoNextTimer){clearTimeout(autoNextTimer);autoNextTimer=0}
+  serial++;
+  audio.pause();
+  retry=null;
+  btnEnable.hidden=true;
+  svg.replaceChildren();
+  const p=pages[current];if(!p)return;
+  const r=++rev;
+  const isEn=lang==='en';
+  const spots=isEn?p.enSpots:p.zhSpots;
+  titleEl.textContent=isEn?('The Goldfish Got Away · '+p.en):('小金鱼逃走了 · '+p.zh);
+  document.title=isEn?'The Goldfish Got Away':'小金鱼逃走了';
+  svg.setAttribute('aria-label',isEn?('The Goldfish Got Away - '+p.en):('小金鱼逃走了 - '+p.zh));
+  out.textContent='加载中…';
+  pic.alt=isEn?p.en:p.zh;
+  pic.style.visibility='hidden';
+  pic.onload=()=>{
+   if(r!==rev)return;
+   pic.style.visibility='visible';
+   if(spots.length)buildHotspots(spots);
+   if(!readingOn)out.textContent=defaultHint();
+  };
+  pic.onerror=()=>{if(r===rev)out.textContent='图片加载失败，请刷新重试'};
+  pic.src=isEn?p.enImg:p.zhImg;
+  if(readingOn)startRead();
+ }
+ function setLang(next){
+  if(lang===next)return;
+  if(gfCurl._finish)gfCurl._finish();
+  lang=next;
+  btnEn.setAttribute('aria-pressed',lang==='en');
+  btnZh.setAttribute('aria-pressed',lang==='zh');
+  if(current>=0)render();
+ }
+ btnEn.onclick=()=>setLang('en');
+ btnZh.onclick=()=>setLang('zh');
+ btnRead.onclick=()=>{
+  if(readingOn){stopRead();out.textContent=defaultHint();return}
+  startRead();
+ };
+ function show(pageIdx, sameView){
+  const i=pages[pageIdx]?pageIdx:0;
+  drawer(false);
+  if(sameView&&i===current)return;
+  const prevPage=sameView?current:-1;
+  if(current>=0)buttons[current].removeAttribute('aria-current');
+  current=i;
+  buttons[i].setAttribute('aria-current','page');
+  buttons[i].scrollIntoView({block:'nearest'});
+  if(gfCurl._finish)gfCurl._finish();
+  const oldSp=prevPage>=0?snapSpread(pic,card):null;
+  render();
+  preload(i+1);preload(i-1);
+  if(prevPage>=0&&oldSp)gfCurl(oldSp, i>prevPage?1:-1);
+  countEl.textContent=(i+1)+' / '+pages.length;
+  btnPrev.disabled=i===0;
+  btnNext.disabled=i===pages.length-1;
+  window.scrollTo(0,0);
+ }
+ function go(i){
+  if(!pages[i])return;
+  location.hash='goldfish/'+(i+1);
+ }
+ btnPrev.onclick=()=>go(current-1);
+ btnNext.onclick=()=>go(current+1);
+ function close(){
+  drawer(false);
+  clearTimeout(timer);
+  serial++;
+  audio.pause();
+  stopRead();
+  if(gfCurl._finish)gfCurl._finish();
+ }
+ function onKey(e){
+  if(e.key==='Escape')drawer(false);
+  if(e.key==='ArrowRight')go(current+1);
+  if(e.key==='ArrowLeft')go(current-1);
+ }
+ return {
+  open(pageIdx, allowCurl){show(pageIdx, allowCurl)},
+  close,
+  onKey,
+  lastPage(){return current>=0?current:0}
+ };
+}
+function createSproutReader(){
+ const root=document.querySelector('#sprout');
+ const q=s=>root.querySelector(s);
+ const cat=window.sproutCatalog||{series:[],pages:[]};
+ const series=cat.series||[], pages=cat.pages||[];
+ const sheets=window.sproutSheets=window.sproutSheets||[];
+ const nav=q('#spNav'), search=q('#spSearch'), emptyEl=q('#spEmpty');
+ const lBox=q('#spLeft'), rBox=q('#spRight'), lPic=q('#spLPic'), rPic=q('#spRPic');
+ const lSvg=q('#spLSvg'), rSvg=q('#spRSvg'), out=q('#spOut'), titleEl=q('#spTitle'), emojiEl=q('#spEmoji');
+ const btnEn=q('#spEn'), btnZh=q('#spZh'), btnSlow=q('#spSlow'), btnListen=q('#spListen'), btnEnable=q('#spEnable');
+ const btnPrev=q('#spPrev'), btnNext=q('#spNext'), countEl=q('#spCount'), stage=q('#spStage');
+ const tabL=q('#spTabL'), tabR=q('#spTabR');
+ const totalEl=q('#spTotal');
+ if(totalEl)totalEl.textContent=pages.length+' 册';
+ const metaTag=document.querySelector('#spMetaTag');
+ if(metaTag&&pages.length)metaTag.textContent=series.length+' 大系列 · '+pages.length+' 册';
+
+ const audio=new Audio();
+ let lang='en', rate=1, current=-1, rev=0, serial=0, listenOn=false, listenSeq=0, listenPlayer=null, timer, retry;
+ let ttsVoices=[];
+ function loadVoices(){try{ttsVoices=speechSynthesis.getVoices()||[]}catch{}}
+ loadVoices();
+ if(window.speechSynthesis)speechSynthesis.onvoiceschanged=loadVoices;
+ function pickVoice(l){
+  const ls=l.toLowerCase();
+  return ttsVoices.find(v=>v.lang.replace('_','-').toLowerCase().startsWith(ls))||
+         ttsVoices.find(v=>v.lang.toLowerCase().startsWith(ls.slice(0,2)))||null;
+ }
+
+ const groups=series.map((s,k)=>{
+  const sec=document.createElement('details');
+  const cnt=pages.filter(p=>p[1]===k).length;
+  sec.innerHTML='<summary>'+s.emoji+' '+s.num+' '+s.zh+' ('+cnt+')<small>'+s.en+'</small></summary>';
+  nav.append(sec);
+  return sec;
+ });
+ const buttons=pages.map((p,i)=>{
+  const b=document.createElement('button');
+  b.innerHTML='<b>'+String(i+1).padStart(3,'0')+'</b><div>'+p[4]+'<small>'+p[3]+'</small></div><em>点读</em>';
+  b.onclick=()=>go(i);
+  if(groups[p[1]])groups[p[1]].append(b);
+  return b;
+ });
+
+ function drawer(open){
+  document.body.classList.toggle('open',open);
+  q('#spMenu').setAttribute('aria-expanded',open);
+  if(open&&buttons[current])buttons[current].scrollIntoView({block:'nearest'});
+ }
+ q('#spMenu').onclick=()=>drawer(true);
+ q('#spDismiss').onclick=q('#spVeil').onclick=()=>drawer(false);
+ q('#spHome').onclick=q('#spHomeBar').onclick=()=>{location.hash='home'};
+ tabL.onclick=()=>{stage.dataset.tab='left';tabL.setAttribute('aria-pressed','true');tabR.setAttribute('aria-pressed','false')};
+ tabR.onclick=()=>{stage.dataset.tab='right';tabL.setAttribute('aria-pressed','false');tabR.setAttribute('aria-pressed','true')};
+
+ search.oninput=()=>{
+  const kw=search.value.trim().toLowerCase();
+  buttons.forEach((b,i)=>{
+   const p=pages[i], s=series[p[1]]||{zh:'',en:'',num:''};
+   const hay=[p[3],p[4],s.zh,s.en,s.num,String(i+1),p[5]].join(' ').toLowerCase();
+   b.hidden=!hay.includes(kw);
+  });
+  groups.forEach((g,k)=>{
+   g.hidden=!buttons.some((b,i)=>pages[i][1]===k&&!b.hidden);
+   g.open=!g.hidden&&(!!kw||(current>=0&&k===pages[current][1]));
+  });
+  emptyEl.hidden=buttons.some(b=>!b.hidden);
+ };
+
+ function killPlayer(){
+  if(!listenPlayer)return;
+  listenPlayer.onended=null;listenPlayer.onerror=null;
+  listenPlayer.pause();listenPlayer.removeAttribute('src');listenPlayer.load();
+  listenPlayer=null;
+ }
+ function stopListen(){
+  listenSeq++;listenOn=false;btnListen.setAttribute('aria-pressed','false');
+  try{speechSynthesis.cancel()}catch{}
+  killPlayer();
+ }
+ function speakTTS(txt,l,seq,next){
+  if(!window.speechSynthesis){next&&next();return}
+  try{speechSynthesis.cancel()}catch{}
+  const u=new SpeechSynthesisUtterance(txt);
+  u.lang=l==='en'?'en-US':'zh-CN';u.rate=rate;
+  const v=pickVoice(u.lang);if(v)u.voice=v;
+  let done=false;
+  const fin=()=>{if(done)return;done=true;if(seq===listenSeq&&next)setTimeout(next,260)};
+  u.onend=fin;u.onerror=fin;
+  speechSynthesis.speak(u);
+ }
+ function playList(list,onEnd){
+  const seq=++listenSeq;
+  audio.pause();clearTimeout(timer);btnEnable.hidden=true;
+  killPlayer();
+  if(!list||!list.length){onEnd&&onEnd();return}
+  const pa=new Audio();pa.playbackRate=rate;listenPlayer=pa;
+  let idx=0;
+  const next=()=>{
+   if(seq!==listenSeq)return;
+   if(idx>=list.length){onEnd&&onEnd();return}
+   const item=list[idx++];
+   out.textContent=item.txt;
+   let started=false;
+   const fallback=()=>{if(seq!==listenSeq||started)return;started=true;speakTTS(item.txt,item.lang,seq,next)};
+   pa.onended=()=>{if(seq===listenSeq)setTimeout(next,320)};
+   pa.onerror=fallback;
+   if(!item.clip){fallback();return}
+   pa.src='小芽音频/'+item.clip+'.mp3';
+   pa.play().then(()=>{started=true}).catch(err=>{
+    if(seq!==listenSeq)return;
+    if(err&&err.name==='NotAllowedError'){
+     retry=()=>playList(list,onEnd);
+     btnEnable.hidden=false;
+     out.textContent='请先点一下文字或开启声音';
+     return;
+    }
+    fallback();
+   });
+  };
+  next();
+ }
+ function tapPlay(list){
+  if(listenOn){listenOn=false;btnListen.setAttribute('aria-pressed','false')}
+  playList(list,()=>{killPlayer()});
+ }
+ function speakSingle(text,clip){
+  clearTimeout(timer);
+  if(listenOn)stopListen();
+  const id=++serial;
+  audio.pause();
+  killPlayer();
+  try{speechSynthesis.cancel()}catch{}
+  out.textContent=text;
+  if(!clip){speakTTS(text,lang,++listenSeq,null);return}
+  audio.src='小芽音频/'+clip+'.mp3';
+  audio.playbackRate=rate;
+  audio.onerror=()=>{if(id===serial)speakTTS(text,lang,++listenSeq,null)};
+  audio.play().then(()=>{if(id===serial)btnEnable.hidden=true}).catch(err=>{
+   if(id!==serial)return;
+   if(err&&err.name==='NotAllowedError'){
+    retry=()=>speakSingle(text,clip);
+    btnEnable.hidden=false;
+    out.textContent='请先点一下文字或开启声音';
+   }else{
+    speakTTS(text,lang,++listenSeq,null);
+   }
+  });
+ }
+ btnEnable.onclick=()=>retry?.();
+
+ function buildLeftSpots(rows){
+  lSvg.replaceChildren();
+  (rows||[]).forEach(([text,[x0,y0,x1,y1],clip])=>{
+   const el=document.createElementNS(lSvg.namespaceURI,'rect');
+   el.setAttribute('x',x0);el.setAttribute('y',y0);
+   el.setAttribute('width',Math.max(4,x1-x0));el.setAttribute('height',Math.max(4,y1-y0));
+   el.setAttribute('rx',10);el.setAttribute('role','button');
+   el.setAttribute('tabindex',0);el.setAttribute('aria-label',text);
+   const read=()=>speakSingle(text,clip);
+   el.onpointerenter=e=>{
+    if(e.pointerType!=='mouse'||listenOn)return;
+    clearTimeout(timer);
+    timer=setTimeout(()=>{if(!listenOn&&(audio.paused||out.textContent!==text))read()},85);
+   };
+   el.onpointerleave=()=>clearTimeout(timer);
+   el.onclick=read;
+   el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)read()}};
+   lSvg.append(el);
+  });
+ }
+ function buildRightSpots(sRows,qRows){
+  rSvg.replaceChildren();
+  (sRows||[]).forEach(([text,[x0,y0,x1,y1],clip],j)=>{
+   const el=document.createElementNS(rSvg.namespaceURI,'rect');
+   el.setAttribute('x',x0);el.setAttribute('y',y0);
+   el.setAttribute('width',Math.max(4,x1-x0));el.setAttribute('height',Math.max(4,y1-y0));
+   el.setAttribute('rx',10);el.setAttribute('role','button');
+   el.setAttribute('tabindex',0);el.setAttribute('aria-label','跟读 '+(j+1)+' '+text);
+   el.onclick=()=>tapPlay([{txt:text,lang,clip}]);
+   el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)el.onclick()}};
+   rSvg.append(el);
+  });
+  (qRows||[]).forEach(([qt,at,[x0,y0,x1,y1],qc,ac],j)=>{
+   const el=document.createElementNS(rSvg.namespaceURI,'rect');
+   el.setAttribute('x',x0);el.setAttribute('y',y0);
+   el.setAttribute('width',Math.max(4,x1-x0));el.setAttribute('height',Math.max(4,y1-y0));
+   el.setAttribute('rx',14);el.setAttribute('role','button');
+   el.setAttribute('tabindex',0);el.setAttribute('aria-label','问答 '+(j+1)+' '+qt);
+   const items=[];
+   if(qt)items.push({txt:qt,lang,clip:qc});
+   if(at)items.push({txt:at,lang,clip:ac});
+   el.onclick=()=>tapPlay(items);
+   el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)el.onclick()}};
+   rSvg.append(el);
+  });
+ }
+ function startListen(){
+  const sh=sheets[current];
+  if(!sh){stopListen();out.textContent='数据加载中，请稍候';return}
+  const sRows=lang==='en'?sh.rEnS:sh.rZhS;
+  const qRows=lang==='en'?sh.rEnQ:sh.rZhQ;
+  const list=[];
+  (sRows||[]).forEach(([t,,c])=>{if(t)list.push({txt:t,lang,clip:c})});
+  (qRows||[]).forEach(([qt,at,,qc,ac])=>{
+   if(qt)list.push({txt:qt,lang,clip:qc});
+   if(at)list.push({txt:at,lang,clip:ac});
+  });
+  if(!list.length){stopListen();out.textContent='本页暂无熏听内容';return}
+  playList(list,()=>{
+   listenOn=false;btnListen.setAttribute('aria-pressed','false');out.textContent='熏听结束 🎉';killPlayer();
+  });
+ }
+ btnListen.onclick=()=>{
+  if(listenOn){stopListen();out.textContent='';return}
+  listenOn=true;btnListen.setAttribute('aria-pressed','true');
+  startListen();
+ };
+ btnSlow.onclick=()=>{
+  rate=rate===1?.8:1;
+  btnSlow.setAttribute('aria-pressed',rate<1);
+  audio.playbackRate=rate;
+  if(listenPlayer)listenPlayer.playbackRate=rate;
+ };
+ function setLang(next){
+  if(lang===next)return;
+  if(spCurl._finish)spCurl._finish();
+  lang=next;
+  btnEn.setAttribute('aria-pressed',lang==='en');
+  btnZh.setAttribute('aria-pressed',lang==='zh');
+  if(current>=0)render();
+ }
+ btnEn.onclick=()=>setLang('en');
+ btnZh.onclick=()=>setLang('zh');
+
+ function imgPath(p,side,l){
+  const suf=(side==='L'?'_L_':'_R_')+(l==='en'?'EN':'ZH')+'.webp';
+  return '网页压缩图/小芽绘本/'+p[6]+'/'+p[2]+suf;
+ }
+ const preloaded=new Set();
+ function preload(i){
+  const p=pages[i];if(!p)return;
+  [imgPath(p,'L',lang),imgPath(p,'R',lang)].forEach(src=>{
+   if(preloaded.has(src))return;preloaded.add(src);const im=new Image();im.src=src;
+  });
+ }
+ function snapPage(img,el){
+  const r=el&&el.getBoundingClientRect();
+  if(!r||!r.width||!r.height||!img||!img.complete||!img.naturalWidth)return null;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const oc=document.createElement('canvas');
+  oc.width=Math.max(1,Math.round(r.width*dpr));oc.height=Math.max(1,Math.round(r.height*dpr));
+  const ox=oc.getContext('2d');
+  ox.scale(dpr,dpr);
+  ox.fillStyle='#fffdf6';ox.fillRect(0,0,r.width,r.height);
+  const sc=Math.min(r.width/img.naturalWidth,r.height/img.naturalHeight);
+  const dw=img.naturalWidth*sc,dh=img.naturalHeight*sc;
+  ox.drawImage(img,(r.width-dw)/2,(r.height-dh)/2,dw,dh);
+  return oc;
+ }
+ function spCurl(oldL,oldR,dir){
+  if(!oldL||!oldR)return null;
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches)return null;
+  const ar=lBox.getBoundingClientRect(),sr=rBox.getBoundingClientRect();
+  const LW=ar.width,RW=sr.width,H=ar.height,spreadW=LW+RW;
+  if(!LW||!RW||!H)return null;
+  const S=LW,R=parseFloat(getComputedStyle(lBox).borderTopLeftRadius)||20;
+  const PAD_X=36,PAD_Y=Math.round(H*0.09);
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const cv=document.createElement('canvas');
+  cv.width=Math.round((spreadW+PAD_X*2)*dpr);cv.height=Math.round((H+PAD_Y*2)*dpr);
+  cv.style.cssText='position:fixed;left:'+(ar.left-PAD_X)+'px;top:'+(ar.top-PAD_Y)+'px;width:'+(spreadW+PAD_X*2)+'px;height:'+(H+PAD_Y*2)+'px;pointer-events:none;z-index:30';
+  const ctx=cv.getContext('2d');if(!ctx)return null;
+  document.body.append(cv);
+  function rr(c,x,y,w,h,tl,tr,br,bl){
+   c.beginPath();c.moveTo(x+tl,y);c.lineTo(x+w-tr,y);
+   if(tr)c.quadraticCurveTo(x+w,y,x+w,y+tr);c.lineTo(x+w,y+h-br);
+   if(br)c.quadraticCurveTo(x+w,y+h,x+w-br,y+h);c.lineTo(x+bl,y+h);
+   if(bl)c.quadraticCurveTo(x,y+h,x,y+h-bl);c.lineTo(x,y+tl);
+   if(tl)c.quadraticCurveTo(x,y,x+tl,y);c.closePath();
+  }
+  function clipHalf(pts,mx,my,nx,ny){
+   const o=[];
+   for(let k=0;k<pts.length;k++){
+    const a=pts[k],b=pts[(k+1)%pts.length];
+    const da=(a[0]-mx)*nx+(a[1]-my)*ny,db=(b[0]-mx)*nx+(b[1]-my)*ny;
+    if(da>=0)o.push(a);
+    if((da>=0)!==(db>=0)){const t=da/(da-db);o.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}
+   }
+   return o;
+  }
+  function snapImg(img,w,h){
+   const oc=document.createElement('canvas');
+   oc.width=Math.max(1,Math.round(w*dpr));oc.height=Math.max(1,Math.round(h*dpr));
+   const ox=oc.getContext('2d');ox.scale(dpr,dpr);
+   ox.fillStyle='#fffdf6';ox.fillRect(0,0,w,h);
+   if(img&&img.complete&&img.naturalWidth>0){
+    const sc=Math.min(w/img.naturalWidth,h/img.naturalHeight);
+    const dw=img.naturalWidth*sc,dh=img.naturalHeight*sc;
+    ox.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh);
+   }
+   return oc;
+  }
+  function drawStatic(cL,cR){
+   ctx.setTransform(dpr,0,0,dpr,PAD_X*dpr,PAD_Y*dpr);
+   ctx.clearRect(-PAD_X,-PAD_Y,spreadW+PAD_X*2,H+PAD_Y*2);
+   ctx.save();rr(ctx,0,0,spreadW,H,R,R,R,R);ctx.clip();
+   ctx.drawImage(cL,0,0,LW,H);ctx.drawImage(cR,S,0,RW,H);
+   ctx.restore();
+  }
+  drawStatic(oldL,oldR);
+  let newL=null,newR=null,rafId=0,waitTimer=0,ended=false,t0=0,newLReady=false,newRReady=false;
+  const DUR=540;
+  const onResize=()=>finish();
+  window.addEventListener('resize',onResize);
+  function finish(){
+   if(ended)return;ended=true;
+   if(rafId)cancelAnimationFrame(rafId);
+   if(waitTimer)clearTimeout(waitTimer);
+   window.removeEventListener('resize',onResize);
+   if(lPic.complete&&lPic.naturalWidth>0)lPic.style.visibility='visible';
+   cv.remove();
+   if(spCurl._finish===finish)spCurl._finish=null;
+  }
+  spCurl._finish=finish;
+  function renderCurl(p){
+   const e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+   if(e<=0.001){drawStatic(oldL,oldR);return}
+   if(e>=0.999){drawStatic(newL,newR);return}
+   const lift=Math.sin(Math.PI*e);
+   const fade=Math.min(1,e*7)*Math.min(1,(1-e)*6);
+   const P=dir>0?RW:LW;
+   const p0x=dir>0?(S+P):(S-P);
+   const cx=dir>0?(S+P*(1-2*e)):(S-P*(1-2*e));
+   const cy=H*0.068*lift;
+   const vx=cx-p0x,vy=cy,dist=Math.hypot(vx,vy)||1;
+   const nx=vx/dist,ny=vy/dist,mx=(p0x+cx)/2,my=cy/2;
+   const tx=dir>0?ny:-ny,ty=dir>0?-nx:nx;
+   const ux=2*nx*nx-1,uy=2*nx*ny,wx=-uy,wy=ux;
+   const ox=dir>0?cx:(cx-P*ux),oy=dir>0?cy:(cy-P*uy);
+   const BIG=Math.max(spreadW,H)*4;
+   const ax=mx-tx*BIG,ay=my-ty*BIG,bx=mx+tx*BIG,by=my+ty*BIG;
+   ctx.setTransform(dpr,0,0,dpr,PAD_X*dpr,PAD_Y*dpr);
+   ctx.clearRect(-PAD_X,-PAD_Y,spreadW+PAD_X*2,H+PAD_Y*2);
+   ctx.save();rr(ctx,0,0,spreadW,H,R,R,R,R);ctx.clip();
+   ctx.drawImage(dir>0?oldL:newL,0,0,LW,H);
+   ctx.drawImage(dir>0?newR:oldR,S,0,RW,H);
+   ctx.save();
+   ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.lineTo(bx-nx*BIG,by-ny*BIG);ctx.lineTo(ax-nx*BIG,ay-ny*BIG);ctx.closePath();ctx.clip();
+   const underW=Math.min(spreadW*0.13,125)*(0.35+0.65*lift);
+   const ug=ctx.createLinearGradient(mx,my,mx-nx*underW,my-ny*underW);
+   ug.addColorStop(0,'rgba(0,0,0,'+(0.22*fade).toFixed(3)+')');
+   ug.addColorStop(0.3,'rgba(0,0,0,'+(0.09*fade).toFixed(3)+')');
+   ug.addColorStop(1,'rgba(0,0,0,0)');
+   ctx.fillStyle=ug;ctx.fillRect(0,0,spreadW,H);
+   ctx.restore();
+   ctx.save();
+   const fx=dir>0?S:0,fw=dir>0?RW:LW;
+   ctx.beginPath();ctx.rect(fx,0,fw,H);ctx.clip();
+   ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.lineTo(bx+nx*BIG,by+ny*BIG);ctx.lineTo(ax+nx*BIG,ay+ny*BIG);ctx.closePath();ctx.clip();
+   ctx.drawImage(dir>0?oldR:oldL,fx,0,fw,H);
+   ctx.restore();
+   ctx.restore();
+   const corners=[[ox,oy],[ox+P*ux,oy+P*uy],[ox+P*ux+H*wx,oy+P*uy+H*wy],[ox+H*wx,oy+H*wy]];
+   const flap=clipHalf(corners,mx,my,nx,ny);
+   if(flap.length>=3){
+    const rTL=dir>0?R:0,rTR=dir>0?0:R,rBR=dir>0?0:R,rBL=dir>0?R:0;
+    ctx.save();
+    ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.lineTo(bx+nx*BIG,by+ny*BIG);ctx.lineTo(ax+nx*BIG,ay+ny*BIG);ctx.closePath();ctx.clip();
+    ctx.shadowColor='rgba(0,0,0,'+(0.22*fade).toFixed(3)+')';
+    ctx.shadowBlur=22*(0.35+0.65*lift);ctx.shadowOffsetX=-7*dir*lift;ctx.shadowOffsetY=4*lift;
+    ctx.save();ctx.transform(ux,uy,wx,wy,ox,oy);rr(ctx,0,0,P,H,rTL,rTR,rBR,rBL);ctx.fillStyle='#fffdf6';ctx.fill();ctx.restore();
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath();ctx.moveTo(flap[0][0],flap[0][1]);for(let k=1;k<flap.length;k++)ctx.lineTo(flap[k][0],flap[k][1]);ctx.closePath();ctx.clip();
+    ctx.save();ctx.transform(ux,uy,wx,wy,ox,oy);rr(ctx,0,0,P,H,rTL,rTR,rBR,rBL);ctx.clip();
+    ctx.fillStyle='#fffdf6';ctx.fillRect(0,0,P,H);
+    ctx.drawImage(dir>0?newL:newR,0,0,P,H);
+    ctx.restore();
+    ctx.save();ctx.transform(ux,uy,wx,wy,ox,oy);rr(ctx,0,0,P,H,rTL,rTR,rBR,rBL);ctx.clip();
+    ctx.setTransform(dpr,0,0,dpr,PAD_X*dpr,PAD_Y*dpr);
+    const curlW=Math.min(P*0.22,115)*(0.35+0.65*lift);
+    const cg=ctx.createLinearGradient(mx,my,mx+nx*curlW,my+ny*curlW);
+    cg.addColorStop(0,'rgba(0,0,0,'+(0.16*fade).toFixed(3)+')');
+    cg.addColorStop(0.13,'rgba(255,255,255,'+(0.36*fade).toFixed(3)+')');
+    cg.addColorStop(0.58,'rgba(0,0,0,'+(0.045*fade).toFixed(3)+')');
+    cg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=cg;ctx.fillRect(-PAD_X,-PAD_Y,spreadW+PAD_X*2,H+PAD_Y*2);
+    ctx.restore();
+    ctx.restore();
+   }
+  }
+  function syncNew(){
+   if(!newLReady&&lPic.complete&&lPic.naturalWidth>0){newL=snapImg(lPic,LW,H);newLReady=true}
+   if(!newRReady&&rPic.complete&&rPic.naturalWidth>0){newR=snapImg(rPic,RW,H);newRReady=true}
+  }
+  function startAnim(){
+   if(ended)return;
+   if(waitTimer){clearTimeout(waitTimer);waitTimer=0}
+   newL=snapImg(lPic,LW,H);newLReady=lPic.complete&&lPic.naturalWidth>0;
+   newR=snapImg(rPic,RW,H);newRReady=rPic.complete&&rPic.naturalWidth>0;
+   t0=performance.now();
+   function tick(now){
+    if(ended)return;
+    syncNew();
+    const p=Math.min(1,(now-t0)/DUR);
+    renderCurl(p);
+    if(p<1)rafId=requestAnimationFrame(tick);
+    else rafId=requestAnimationFrame(finish);
+   }
+   rafId=requestAnimationFrame(tick);
+  }
+  const readyBoth=()=>lPic.complete&&lPic.naturalWidth>0&&rPic.complete&&rPic.naturalWidth>0;
+  if(readyBoth())startAnim();
+  else{
+   let started=false;
+   const check=()=>{if(!started&&!ended&&readyBoth()){started=true;startAnim()}};
+   lPic.addEventListener('load',check,{once:true});
+   rPic.addEventListener('load',check,{once:true});
+   waitTimer=setTimeout(()=>{if(!started&&!ended){started=true;startAnim()}},360);
+  }
+  return cv;
+ }
+
+ function render(){
+  clearTimeout(timer);
+  serial++;
+  audio.pause();
+  killPlayer();
+  try{speechSynthesis.cancel()}catch{}
+  retry=null;
+  btnEnable.hidden=true;
+  lSvg.replaceChildren();
+  rSvg.replaceChildren();
+  const i=current, p=pages[i];
+  if(!p)return;
+  const s=series[p[1]]||{emoji:'🌱',zh:'',en:''};
+  const r=++rev;
+  emojiEl.textContent=s.emoji||'🌱';
+  document.title=titleEl.textContent=lang==='en'?(p[3]+' · '+s.en):(p[4]+' · '+s.zh);
+  out.textContent='加载中…';
+  lPic.alt=lang==='en'?p[3]:p[4];
+  rPic.alt=lang==='en'?(p[3]+' Read-Aloud & Q&A'):(p[4]+' 跟读与问答');
+  lPic.style.visibility='hidden';
+  let loaded=false;
+  function ready(){
+   if(r!==rev||!loaded||!sheets[i])return;
+   const sh=sheets[i];
+   buildLeftSpots(lang==='en'?sh.lEn:sh.lZh);
+   buildRightSpots(lang==='en'?sh.rEnS:sh.rZhS,lang==='en'?sh.rEnQ:sh.rZhQ);
+   if(!listenOn)out.textContent=lang==='en'?'点按左页单词或右页句子听读，也可点「熏听」整页朗读':'点按左页词条或右页句子听读，也可点「熏听」整页朗读';
+   if(listenOn)startListen();
+  }
+  lPic.onload=()=>{if(r!==rev)return;lPic.style.visibility='visible';loaded=true;ready()};
+  lPic.onerror=()=>{if(r===rev)out.textContent='图片加载失败，请刷新重试'};
+  lPic.src=imgPath(p,'L',lang);
+  rPic.src=imgPath(p,'R',lang);
+  if(!sheets[i]){
+   const sc=document.createElement('script');
+   sc.src='小芽点读数据/'+(i+1)+'.js';
+   sc.onload=()=>{sc.remove();if(r===rev)ready()};
+   sc.onerror=()=>{sc.remove();if(r===rev)out.textContent='点读数据加载失败，请刷新重试'};
+   document.head.append(sc);
+  }else{
+   ready();
+  }
+ }
+
+ function show(pageIdx,sameView){
+  if(!pages.length)return;
+  const i=pages[pageIdx]?pageIdx:0;
+  drawer(false);
+  if(sameView&&i===current)return;
+  const prevPage=sameView?current:-1;
+  if(current>=0&&buttons[current])buttons[current].removeAttribute('aria-current');
+  current=i;
+  buttons[i].setAttribute('aria-current','page');
+  if(buttons[i].hidden){search.value='';search.oninput()}
+  if(groups[pages[i][1]])groups[pages[i][1]].open=true;
+  buttons[i].scrollIntoView({block:'nearest'});
+  if(spCurl._finish)spCurl._finish();
+  const oldL=prevPage>=0?snapPage(lPic,lBox):null;
+  const oldR=prevPage>=0?snapPage(rPic,rBox):null;
+  render();
+  preload(i+1);preload(i-1);
+  if(prevPage>=0&&oldL&&oldR)spCurl(oldL,oldR,i>prevPage?1:-1);
+  countEl.textContent=(i+1)+' / '+pages.length;
+  btnPrev.disabled=i===0;
+  btnNext.disabled=i===pages.length-1;
+  window.scrollTo(0,0);
+ }
+ function go(i){if(pages[i])location.hash='sprout/'+(i+1)}
+ btnPrev.onclick=()=>go(current-1);
+ btnNext.onclick=()=>go(current+1);
+ function close(){
+  drawer(false);
+  clearTimeout(timer);
+  serial++;
+  audio.pause();
+  stopListen();
+  if(spCurl._finish)spCurl._finish();
+ }
+ function onKey(e){
+  if(e.key==='Escape')drawer(false);
+  if(e.target===search)return;
+  if(e.key==='ArrowRight')go(current+1);
+  if(e.key==='ArrowLeft')go(current-1);
+ }
+ return {open(pageIdx,allowCurl){show(pageIdx,allowCurl)},close,onKey,lastPage(){return current>=0?current:0}};
+}
+let appStarted=false;
+function initApp(){
+ if(appStarted)return;
+ appStarted=true;
+ const homeEl=document.querySelector('#home');
+ const sproutEl=document.querySelector('#sprout');
+ const gfEl=document.querySelector('#gf');
+ const gfGameEl=document.querySelector('#gfGame');
+ const sp=createSproutReader();
+ const gf=createGoldfishReader();
+ const gfg=window.createGoldfishGame?window.createGoldfishGame():{open(){},close(){},onKey(){}};
+ let activeView='';
+ const openSp=()=>{location.hash='sprout/'+(sp.lastPage()+1)};
+ const openGf=()=>{location.hash='goldfish/'+(gf.lastPage()+1)};
+ document.querySelector('#openSprout').onclick=document.querySelector('#coverSprout').onclick=openSp;
+ document.querySelector('#openGoldfish').onclick=document.querySelector('#coverGoldfish').onclick=openGf;
+ document.querySelector('#openGoldfishGame').onclick=()=>{location.hash='goldfish-game/1'};
+ function parseRoute(){
+  const raw=location.hash.replace(/^#/,'').trim();
+  if(!raw||raw==='home')return {view:'home',page:0};
+  if(/^\d+$/.test(raw))return {view:'sprout',page:Math.max(0,Number(raw)-1)};
+  const mSp=raw.match(/^sprout(?:\/(\d+))?$/);
+  if(mSp)return {view:'sprout',page:mSp[1]?Math.max(0,Number(mSp[1])-1):sp.lastPage()};
+  const mGf=raw.match(/^goldfish(?:\/(\d+))?$/);
+  if(mGf)return {view:'goldfish',page:mGf[1]?Math.max(0,Number(mGf[1])-1):gf.lastPage()};
+  const mGfg=raw.match(/^goldfish-game(?:\/(\d+))?$/);
+  if(mGfg)return {view:'gfgame',page:mGfg[1]?Number(mGfg[1]):1};
+  return {view:'home',page:0};
+ }
+ function applyRoute(){
+  const {view,page}=parseRoute();
+  const sameView=view===activeView;
+  if(!sameView){
+   if(activeView==='sprout')sp.close();
+   if(activeView==='goldfish')gf.close();
+   if(activeView==='gfgame')gfg.close();
+   document.body.classList.remove('open');
+   homeEl.hidden=view!=='home';
+   sproutEl.hidden=view!=='sprout';
+   gfEl.hidden=view!=='goldfish';
+   gfGameEl.hidden=view!=='gfgame';
+   document.body.classList.toggle('home',view==='home'||view==='gfgame');
+   activeView=view;
+  }
+  if(view==='home'){
+   document.title='萌宝英文乐园 · 双语绘本点读';
+   window.scrollTo(0,0);
+  }else if(view==='sprout'){
+   sp.open(page, sameView);
+  }else if(view==='goldfish'){
+   gf.open(page, sameView);
+  }else if(view==='gfgame'){
+   gfg.open(page);
+  }
+ }
+ window.onhashchange=applyRoute;
+ document.onkeydown=e=>{
+  if(activeView==='sprout')sp.onKey(e);
+  else if(activeView==='goldfish')gf.onKey(e);
+  else if(activeView==='gfgame')gfg.onKey(e);
+ };
+ applyRoute();
+ // 点击动效：录屏时能看清点了哪里（指针位置涟漪）
+ const tapLayer=document.createElement('div');
+ tapLayer.id='tapLayer';
+ document.body.append(tapLayer);
+ function tapAt(x,y){
+  const ring=document.createElement('span'),dot=document.createElement('span');
+  ring.className='tap-ring';dot.className='tap-dot';
+  ring.style.left=dot.style.left=x+'px';
+  ring.style.top=dot.style.top=y+'px';
+  tapLayer.append(ring,dot);
+  setTimeout(()=>{ring.remove();dot.remove()},900);
+ }
+ document.addEventListener('pointerdown',e=>{
+  if(e.button)return;
+  tapAt(e.clientX,e.clientY);
+ },true);
+ document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&['s','S','u','U'].includes(e.key)){e.preventDefault();return}
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  const el=document.activeElement,r=el&&el.getBoundingClientRect();
+  if(!r||(!r.width&&!r.height))return;
+  tapAt(r.left+r.width/2,r.top+r.height/2);
+ },true);
+ // 版权防盗图保护：禁止绘本图片右键另存、拖拽保存与移动端长按保存
+ const blockSave=e=>{
+  if(e.target&&e.target.closest&&e.target.closest('img,svg,#spStage,.stage,#gfCard,.book-cover')){
+   e.preventDefault();
+  }
+ };
+ document.addEventListener('contextmenu',blockSave,true);
+ document.addEventListener('dragstart',blockSave,true);
+}
+window.startReader=initApp;
+</script></body></html>
