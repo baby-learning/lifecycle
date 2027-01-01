@@ -943,18 +943,30 @@ function createSproutReader(){
    el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)el.onclick()}};
    rSvg.append(el);
   });
-  (qRows||[]).forEach(([qt,at,[x0,y0,x1,y1],qc,ac],j)=>{
-   const el=document.createElementNS(rSvg.namespaceURI,'rect');
-   el.setAttribute('x',x0);el.setAttribute('y',y0);
-   el.setAttribute('width',Math.max(4,x1-x0));el.setAttribute('height',Math.max(4,y1-y0));
-   el.setAttribute('rx',14);el.setAttribute('role','button');
-   el.setAttribute('tabindex',0);el.setAttribute('aria-label','问答 '+(j+1)+' '+qt);
-   const items=[];
-   if(qt)items.push({txt:qt,lang,clip:qc});
-   if(at)items.push({txt:at,lang,clip:ac});
-   el.onclick=()=>tapPlay(items);
-   el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)el.onclick()}};
-   rSvg.append(el);
+  (qRows||[]).forEach(([qt,at,[x0,y0,x1,y1],qc,ac,qr,ar],j)=>{
+   const yMid=Math.round((y0+y1)/2);
+   const qBox=qr||[x0,y0,x1,yMid];
+   const aBox=ar||[x0,yMid,x1,y1];
+   if(qt){
+    const elQ=document.createElementNS(rSvg.namespaceURI,'rect');
+    elQ.setAttribute('x',qBox[0]);elQ.setAttribute('y',qBox[1]);
+    elQ.setAttribute('width',Math.max(4,qBox[2]-qBox[0]));elQ.setAttribute('height',Math.max(4,qBox[3]-qBox[1]));
+    elQ.setAttribute('rx',12);elQ.setAttribute('role','button');
+    elQ.setAttribute('tabindex',0);elQ.setAttribute('aria-label','问题 '+(j+1)+' '+qt);
+    elQ.onclick=()=>tapPlay([{txt:qt,lang,clip:qc}]);
+    elQ.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)elQ.onclick()}};
+    rSvg.append(elQ);
+   }
+   if(at){
+    const elA=document.createElementNS(rSvg.namespaceURI,'rect');
+    elA.setAttribute('x',aBox[0]);elA.setAttribute('y',aBox[1]);
+    elA.setAttribute('width',Math.max(4,aBox[2]-aBox[0]));elA.setAttribute('height',Math.max(4,aBox[3]-aBox[1]));
+    elA.setAttribute('rx',12);elA.setAttribute('role','button');
+    elA.setAttribute('tabindex',0);elA.setAttribute('aria-label','回答 '+(j+1)+' '+at);
+    elA.onclick=()=>tapPlay([{txt:at,lang,clip:ac}]);
+    elA.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)elA.onclick()}};
+    rSvg.append(elA);
+   }
   });
  }
  function startListen(){
